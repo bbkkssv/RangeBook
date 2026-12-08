@@ -57,13 +57,7 @@ struct FirearmFormView: View {
             .listRowInsets(Theme.rowInsets)
             // Collect the required name and caliber along with the identifying details.
             Section("Basics") {
-                // Keep the field label visible even when the entered value scrolls.
-                VStack(alignment: .leading, spacing: Theme.compact) {
-                    Text("Name (required)").font(.subheadline)
-                    TextField("", text: $viewModel.name, axis: .vertical)
-                        .accessibilityLabel("Name (required)")
-                        .frame(minHeight: Theme.minimumTap)
-                }
+                LabeledTextField(title: "Name (required)", text: $viewModel.name)
                 if let error = viewModel.nameError {
                     Text(error)
                         .font(.caption)
@@ -94,32 +88,14 @@ struct FirearmFormView: View {
                     .scaleEffect(x: 1, y: Theme.minimumTap / 32)
                     .frame(minHeight: Theme.minimumTap)
                 }
-                // Keep the field label visible even when the entered value scrolls.
-                VStack(alignment: .leading, spacing: Theme.compact) {
-                    Text("Caliber (required)").font(.subheadline)
-                    TextField("", text: $viewModel.caliber, axis: .vertical)
-                        .accessibilityLabel("Caliber (required)")
-                        .frame(minHeight: Theme.minimumTap)
-                }
+                LabeledTextField(title: "Caliber (required)", text: $viewModel.caliber)
                 if let error = viewModel.caliberError {
                     Text(error)
                         .font(.caption)
                         .foregroundStyle(Theme.error)
                 }
-                // Keep the field label visible even when the entered value scrolls.
-                VStack(alignment: .leading, spacing: Theme.compact) {
-                    Text("Manufacturer (optional)").font(.subheadline)
-                    TextField("", text: $viewModel.manufacturer, axis: .vertical)
-                        .accessibilityLabel("Manufacturer (optional)")
-                        .frame(minHeight: Theme.minimumTap)
-                }
-                // Keep the field label visible even when the entered value scrolls.
-                VStack(alignment: .leading, spacing: Theme.compact) {
-                    Text("Model (optional)").font(.subheadline)
-                    TextField("", text: $viewModel.modelName, axis: .vertical)
-                        .accessibilityLabel("Model (optional)")
-                        .frame(minHeight: Theme.minimumTap)
-                }
+                LabeledTextField(title: "Manufacturer (optional)", text: $viewModel.manufacturer)
+                LabeledTextField(title: "Model (optional)", text: $viewModel.modelName)
             }
             .listRowBackground(Theme.surface)
             .listRowInsets(Theme.rowInsets)
@@ -131,13 +107,7 @@ struct FirearmFormView: View {
                     error: viewModel.barrelLengthError,
                     text: $viewModel.barrelLengthText
                 )
-                // Keep the field label visible even when the entered value scrolls.
-                VStack(alignment: .leading, spacing: Theme.compact) {
-                    Text("Twist rate (optional, e.g. 1:7)").font(.subheadline)
-                    TextField("", text: $viewModel.twistRate, axis: .vertical)
-                        .accessibilityLabel("Twist rate (optional, e.g. 1:7)")
-                        .frame(minHeight: Theme.minimumTap)
-                }
+                LabeledTextField(title: "Twist rate (optional, e.g. 1:7)", text: $viewModel.twistRate)
                 LabeledNumberField(
                     title: "Sight height (inches)",
                     error: viewModel.sightHeightError,
@@ -154,14 +124,7 @@ struct FirearmFormView: View {
 
             // Allow extra information without making notes required.
             Section("Notes") {
-                // Keep the field label visible above text that can grow onto another line.
-                VStack(alignment: .leading, spacing: Theme.compact) {
-                    Text("Notes (optional)").font(.subheadline)
-                    TextField("", text: $viewModel.notes, axis: .vertical)
-                        .lineLimit(3...)
-                        .accessibilityLabel("Notes (optional)")
-                        .frame(minHeight: Theme.minimumTap)
-                }
+                LabeledTextField(title: "Notes (optional)", text: $viewModel.notes, minimumLines: 3)
             }
             .listRowBackground(Theme.surface)
             .listRowInsets(Theme.rowInsets)

@@ -5,9 +5,6 @@ import SwiftUI
 
 // Presents part drafts and closes only after cancellation or a successful save.
 struct PartFormView: View {
-    // Use stacked controls at accessibility sizes so labels stay readable.
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     // Use the app's shared storage and the sheet's dismissal action.
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
@@ -26,13 +23,7 @@ struct PartFormView: View {
         Form {
             // Identify the part and choose from the single category list in the model.
             Section("Part") {
-                // Keep the field label visible even when the entered value scrolls.
-                VStack(alignment: .leading, spacing: Theme.compact) {
-                    Text("Name (required)").font(.subheadline)
-                    TextField("", text: $viewModel.name, axis: .vertical)
-                        .accessibilityLabel("Name (required)")
-                        .frame(minHeight: Theme.minimumTap)
-                }
+                LabeledTextField(title: "Name (required)", text: $viewModel.name)
                 if let error = viewModel.nameError {
                     Text(error)
                         .font(.caption)
@@ -44,13 +35,7 @@ struct PartFormView: View {
                             .tag(category.name)
                     }
                 }
-                // Keep the field label visible even when the entered value scrolls.
-                VStack(alignment: .leading, spacing: Theme.compact) {
-                    Text("Maker (optional)").font(.subheadline)
-                    TextField("", text: $viewModel.maker, axis: .vertical)
-                        .accessibilityLabel("Maker (optional)")
-                        .frame(minHeight: Theme.minimumTap)
-                }
+                LabeledTextField(title: "Maker (optional)", text: $viewModel.maker)
             }
             .listRowBackground(Theme.surface)
             .listRowInsets(Theme.rowInsets)
@@ -77,14 +62,7 @@ struct PartFormView: View {
 
             // Allow longer notes to wrap without making them required.
             Section("Notes") {
-                // Keep the field label visible above text that can grow onto another line.
-                VStack(alignment: .leading, spacing: Theme.compact) {
-                    Text("Notes (optional)").font(.subheadline)
-                    TextField("", text: $viewModel.notes, axis: .vertical)
-                        .lineLimit(3...)
-                        .accessibilityLabel("Notes (optional)")
-                        .frame(minHeight: Theme.minimumTap)
-                }
+                LabeledTextField(title: "Notes (optional)", text: $viewModel.notes, minimumLines: 3)
             }
             .listRowBackground(Theme.surface)
             .listRowInsets(Theme.rowInsets)

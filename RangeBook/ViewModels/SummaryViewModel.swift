@@ -26,7 +26,6 @@ struct SummaryBar {
 // Collects one filtered snapshot so all cards and charts use the same records.
 struct SummaryData {
     // Store display totals and chart values without changing any saved models.
-    let firearmCount: Int
     let roundsFired: Int
     let buildCost: Double
     let roundsOnHand: Int
@@ -75,17 +74,15 @@ final class SummaryViewModel {
                 categoryCosts[part.category, default: 0] += cost
             }
         }
-        var categories: [SummaryBar] = []
-        for (category, cost) in categoryCosts {
-            categories.append(SummaryBar(id: category, label: category, value: cost))
-        }
-        categories.sort { first, second in
+        // Turn each category total into one bar, keeping the existing highest-first order.
+        let categories = categoryCosts.map { category, cost in
+            SummaryBar(id: category, label: category, value: cost)
+        }.sorted { first, second in
             if first.value == second.value { return first.label < second.label }
             return first.value > second.value
         }
         // Totals = sums of firearm round counts, computed build costs, and current ammunition stock.
         return SummaryData(
-            firearmCount: selected.count,
             roundsFired: selected.reduce(0) { $0 + $1.roundCount },
             buildCost: selected.reduce(0) { $0 + $1.buildCost },
             roundsOnHand: ammo.reduce(0) { $0 + $1.roundsOnHand },

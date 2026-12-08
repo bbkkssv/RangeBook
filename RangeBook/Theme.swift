@@ -39,3 +39,77 @@ enum Theme {
         }
     }
 }
+
+// Adds a small notebook heading while allowing long titles to wrap.
+struct NotebookHeader: View {
+    // Receive the section title; the rule is only decoration.
+    let title: String
+
+    // Keep the heading and remaining rule on the same baseline.
+    var body: some View {
+        HStack(spacing: Theme.small) {
+            Text(title).font(.caption.weight(.semibold).smallCaps())
+                .fixedSize(horizontal: false, vertical: true)
+                .layoutPriority(1)
+            NotebookRule().frame(minWidth: Theme.medium)
+        }
+        .foregroundStyle(Theme.secondaryText)
+        .textCase(nil)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+// Draws a quiet notebook rule without adding information for VoiceOver.
+struct NotebookRule: View {
+    // Strengthen decorative rules when Increase Contrast is enabled.
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    // Use a thin line that remains separate from the text it supports.
+    var body: some View {
+        Rectangle().fill(Theme.secondaryText.opacity(contrast == .increased ? 0.65 : 0.25))
+            .frame(height: contrast == .increased ? 1 : 0.5)
+            .accessibilityHidden(true)
+    }
+}
+
+// Gives empty-state labels a shared decorative illustration and readable title.
+struct NotebookEmptyLabel: View {
+    // Keep asset selection and wording with the screen that owns the empty state.
+    let title: String
+    let image: String
+
+    // Keep illustration size modest so the action remains reachable at larger text sizes.
+    var body: some View {
+        VStack(spacing: Theme.medium) {
+            Image(image).resizable().scaledToFit().frame(width: 120, height: 120)
+                .foregroundStyle(Theme.brass).accessibilityHidden(true)
+            Text(title).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+// Keeps notebook field names quiet and their saved values easy to scan.
+struct NotebookField: View {
+    // Accept formatted Text so dates, units, and currency keep their existing formatting.
+    let title: String
+    let value: Text
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    // Stack labels above values at accessibility sizes to avoid squeezing either column.
+    var body: some View {
+        VStack(spacing: Theme.small) {
+            // Use the same content in a horizontal or vertical native layout.
+            let layout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.compact))
+                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Theme.medium))
+            layout {
+                Text(title).foregroundStyle(Theme.secondaryText)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                value.foregroundStyle(Theme.text).monospacedDigit()
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            NotebookRule()
+        }
+        .accessibilityElement(children: .combine)
+    }
+}

@@ -30,7 +30,7 @@ struct FirearmListView: View {
                     (dynamicTypeSize.isAccessibilitySize
                         ? AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.small))
                         : AnyLayout(HStackLayout(alignment: .top, spacing: Theme.medium))) {
-                            FirearmThumbnail(photoData: firearm.photoData, kind: firearm.kind)
+                            FirearmThumbnail(photoData: firearm.photoData, caliber: firearm.caliber)
                             // Put the identifying details together so each link is a single row.
                             VStack(alignment: .leading, spacing: Theme.compact) {
                                 Text(firearm.name)
@@ -76,7 +76,7 @@ struct FirearmListView: View {
         .overlay {
             if firearms.isEmpty && deleteError == nil {
                 ContentUnavailableView {
-                    Label("No Firearms", systemImage: "list.bullet.rectangle")
+                    NotebookEmptyLabel(title: "Your range book is empty", image: "EmptyFirearms")
 
                 } actions: {
                     Button("Add Firearm") {

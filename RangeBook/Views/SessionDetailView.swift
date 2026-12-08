@@ -23,7 +23,7 @@ struct SessionDetailView: View {
             // Make results and individual readings scrollable on smaller screens.
             List {
                 // Keep large results together and animate them into view once on appearance.
-                Section("Recorded Results") {
+                Section {
                     // Keep this detail section together in the shared Surface card.
                     VStack(alignment: .leading, spacing: Theme.medium) {
                         if let group = session.groupSizeInches,
@@ -53,6 +53,8 @@ struct SessionDetailView: View {
                         }
                     }
                     .modifier(Theme.CardStyle())
+                } header: {
+                    NotebookHeader(title: "Recorded Results")
                 }
                 .listRowBackground(Theme.background)
                 .listRowInsets(EdgeInsets())
@@ -61,46 +63,48 @@ struct SessionDetailView: View {
 
                 if !session.velocities.isEmpty {
                     // Number readings by recorded order, including repeated values.
-                    Section("Velocities") {
+                    Section {
                         // Keep this detail section together in the shared Surface card.
                         VStack(alignment: .leading, spacing: Theme.medium) {
                             ForEach(session.velocities.indices, id: \.self) { index in
-                                LabeledContent("Reading \(index + 1)") {
-                                    Text("\(session.velocities[index], format: .number) fps")
-                                }
+                                NotebookField(title: "Reading \(index + 1)", value: Text("\(session.velocities[index], format: .number) fps"))
                             }
                         }
                         .modifier(Theme.CardStyle())
+                    } header: {
+                        NotebookHeader(title: "Velocities")
                     }
                     .listRowBackground(Theme.background)
                     .listRowInsets(EdgeInsets())
                 }
 
                 // Show the session date, distance, rounds, and any recorded conditions.
-                Section("Session") {
+                Section {
                     // Keep this detail section together in the shared Surface card.
                     VStack(alignment: .leading, spacing: Theme.medium) {
-                        LabeledContent("Date") { Text(session.date, format: .dateTime.month().day().year()) }
-                        LabeledContent("Distance") { Text("\(session.distanceYards, format: .number) yd") }
-                        LabeledContent("Rounds fired") { Text("\(session.roundsFired) rounds") }
-                        if !session.location.isEmpty { LabeledContent("Location", value: session.location) }
+                        NotebookField(title: "Date", value: Text(session.date, format: .dateTime.month().day().year()))
+                        NotebookField(title: "Distance", value: Text("\(session.distanceYards, format: .number) yd"))
+                        NotebookField(title: "Rounds fired", value: Text("\(session.roundsFired) rounds"))
+                        if !session.location.isEmpty { NotebookField(title: "Location", value: Text(session.location)) }
                         if let temperature = session.temperatureF {
-                            LabeledContent("Temperature") { Text("\(temperature, format: .number) °F") }
+                            NotebookField(title: "Temperature", value: Text("\(temperature, format: .number) °F"))
                         }
                     }
                     .modifier(Theme.CardStyle())
+                } header: {
+                    NotebookHeader(title: "Session")
                 }
                 .listRowBackground(Theme.background)
                 .listRowInsets(EdgeInsets())
 
                 if !session.notes.isEmpty {
                     // Let optional notes wrap naturally without an empty section.
-                    Section("Notes") {
-                        // Keep this detail section together in the shared Surface card.
-                        VStack(alignment: .leading, spacing: Theme.medium) {
-                            Text(session.notes)
-                        }
-                        .modifier(Theme.CardStyle())
+                    Section {
+                        // Apply the card directly; this section contains just one view.
+                        Text(session.notes)
+                            .modifier(Theme.CardStyle())
+                    } header: {
+                        NotebookHeader(title: "Notes")
                     }
                     .listRowBackground(Theme.background)
                     .listRowInsets(EdgeInsets())
@@ -108,23 +112,21 @@ struct SessionDetailView: View {
 
                 // Ask before removing history and reversing its inventory changes.
                 Section {
-                    // Keep this detail section together in the shared Surface card.
-                    VStack(alignment: .leading, spacing: Theme.medium) {
-                        Button("Delete Session", role: .destructive) { isConfirmingDelete = true }
-                            .foregroundStyle(Theme.error)
-                    }
-                    .modifier(Theme.CardStyle())
+                    // Apply the card directly; this section contains just one view.
+                    Button("Delete Session", role: .destructive) { isConfirmingDelete = true }
+                        .foregroundStyle(Theme.error)
+                        .modifier(Theme.CardStyle())
                 }
                 .listRowBackground(Theme.background)
                 .listRowInsets(EdgeInsets())
                 if let deleteError {
                     // Leave the restored record visible if storage could not save the deletion.
-                    Section("Could Not Delete") {
-                        // Keep this detail section together in the shared Surface card.
-                        VStack(alignment: .leading, spacing: Theme.medium) {
-                            Text(deleteError).foregroundStyle(Theme.error)
-                        }
-                        .modifier(Theme.CardStyle())
+                    Section {
+                        // Apply the card directly; this section contains just one view.
+                        Text(deleteError).foregroundStyle(Theme.error)
+                            .modifier(Theme.CardStyle())
+                    } header: {
+                        NotebookHeader(title: "Could Not Delete")
                     }
                     .listRowBackground(Theme.background)
                     .listRowInsets(EdgeInsets())

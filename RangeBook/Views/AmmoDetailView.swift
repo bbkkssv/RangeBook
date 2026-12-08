@@ -31,12 +31,8 @@ struct AmmoDetailView: View {
                     // Keep this detail section together in the shared Surface card.
                     VStack(alignment: .leading, spacing: Theme.medium) {
                         if let cost = ammo.costPerRound, let hundred = ammo.costPer100 {
-                            LabeledContent("Cost per round") {
-                                Text(cost, format: .currency(code: "USD"))
-                            }
-                            LabeledContent("Cost per 100") {
-                                Text(hundred, format: .currency(code: "USD"))
-                            }
+                            NotebookField(title: "Cost per round", value: Text(cost, format: .currency(code: "USD")))
+                            NotebookField(title: "Cost per 100", value: Text(hundred, format: .currency(code: "USD")))
                         } else {
                             Text("Add a price to see cost per round.")
                                 .foregroundStyle(Theme.secondaryText)
@@ -50,14 +46,10 @@ struct AmmoDetailView: View {
                             }
                         }
                         if let average = ammo.averageSessionVelocity {
-                            LabeledContent("Session average velocity") {
-                                Text("\(average, format: .number.precision(.fractionLength(0))) fps")
-                            }
+                            NotebookField(title: "Session average velocity", value: Text("\(average, format: .number.precision(.fractionLength(0))) fps"))
                         }
                         LowStockBadge(roundsOnHand: ammo.roundsOnHand)
-                        LabeledContent("Rounds on hand") {
-                            Text("\(ammo.roundsOnHand, format: .number) rounds")
-                        }
+                        NotebookField(title: "Rounds on hand", value: Text("\(ammo.roundsOnHand, format: .number) rounds"))
                     }
                     .modifier(Theme.CardStyle())
                 }
@@ -65,35 +57,35 @@ struct AmmoDetailView: View {
                 .listRowInsets(EdgeInsets())
 
                 // Show packaging details and omit optional values that were not recorded.
-                Section("Details") {
+                Section {
                     // Keep this detail section together in the shared Surface card.
                     VStack(alignment: .leading, spacing: Theme.medium) {
-                        if !ammo.brand.isEmpty { LabeledContent("Brand", value: ammo.brand) }
-                        LabeledContent("Bullet weight") {
-                            Text("\(ammo.bulletWeightGrains, format: .number) grains")
-                        }
-                        if !ammo.bulletType.isEmpty { LabeledContent("Bullet type", value: ammo.bulletType) }
+                        if !ammo.brand.isEmpty { NotebookField(title: "Brand", value: Text(ammo.brand)) }
+                        NotebookField(title: "Bullet weight", value: Text("\(ammo.bulletWeightGrains, format: .number) grains"))
+                        if !ammo.bulletType.isEmpty { NotebookField(title: "Bullet type", value: Text(ammo.bulletType)) }
                         if let bc = ammo.ballisticCoefficient {
-                            LabeledContent("Ballistic coefficient (G1)") { Text(bc, format: .number) }
+                            NotebookField(title: "Ballistic coefficient (G1)", value: Text(bc, format: .number))
                         }
                         if let velocity = ammo.advertisedVelocityFPS {
-                            LabeledContent("Advertised velocity") { Text("\(velocity, format: .number) fps") }
+                            NotebookField(title: "Advertised velocity", value: Text("\(velocity, format: .number) fps"))
                         }
-                        if !ammo.lotNumber.isEmpty { LabeledContent("Lot number", value: ammo.lotNumber) }
+                        if !ammo.lotNumber.isEmpty { NotebookField(title: "Lot number", value: Text(ammo.lotNumber)) }
                     }
                     .modifier(Theme.CardStyle())
+                } header: {
+                    NotebookHeader(title: "Details")
                 }
                 .listRowBackground(Theme.background)
                 .listRowInsets(EdgeInsets())
 
                 if !ammo.notes.isEmpty {
                     // Let longer personal notes wrap without empty rows.
-                    Section("Notes") {
-                        // Keep this detail section together in the shared Surface card.
-                        VStack(alignment: .leading, spacing: Theme.medium) {
-                            Text(ammo.notes)
-                        }
-                        .modifier(Theme.CardStyle())
+                    Section {
+                        // Apply the card directly; this section contains just one view.
+                        Text(ammo.notes)
+                            .modifier(Theme.CardStyle())
+                    } header: {
+                        NotebookHeader(title: "Notes")
                     }
                     .listRowBackground(Theme.background)
                     .listRowInsets(EdgeInsets())
@@ -109,23 +101,21 @@ struct AmmoDetailView: View {
                 )
                 // Keep the destructive action at the bottom and require confirmation.
                 Section {
-                    // Keep this detail section together in the shared Surface card.
-                    VStack(alignment: .leading, spacing: Theme.medium) {
-                        Button("Delete Ammo", role: .destructive) { isConfirmingDelete = true }
-                            .foregroundStyle(Theme.error)
-                    }
-                    .modifier(Theme.CardStyle())
+                    // Apply the card directly; this section contains just one view.
+                    Button("Delete Ammo", role: .destructive) { isConfirmingDelete = true }
+                        .foregroundStyle(Theme.error)
+                        .modifier(Theme.CardStyle())
                 }
                 .listRowBackground(Theme.background)
                 .listRowInsets(EdgeInsets())
                 if let deleteError {
                     // Explain failures while keeping the restored record available.
-                    Section("Could Not Delete") {
-                        // Keep this detail section together in the shared Surface card.
-                        VStack(alignment: .leading, spacing: Theme.medium) {
-                            Text(deleteError).foregroundStyle(Theme.error)
-                        }
-                        .modifier(Theme.CardStyle())
+                    Section {
+                        // Apply the card directly; this section contains just one view.
+                        Text(deleteError).foregroundStyle(Theme.error)
+                            .modifier(Theme.CardStyle())
+                    } header: {
+                        NotebookHeader(title: "Could Not Delete")
                     }
                     .listRowBackground(Theme.background)
                     .listRowInsets(EdgeInsets())
@@ -247,7 +237,7 @@ private struct AmmoSessionsSection: View {
     // Keep the add action prominent and show useful measurements in each history row.
     var body: some View {
         // Group history separately from packaging and purchase details.
-        Section("Sessions") {
+        Section {
             if !sessions.isEmpty {
                 Button {
                     isShowingForm = true
@@ -261,7 +251,7 @@ private struct AmmoSessionsSection: View {
             if sessions.isEmpty {
                 // Keep the same new-session action available in the empty state.
                 ContentUnavailableView {
-                    Label("No sessions yet", systemImage: "calendar")
+                    NotebookEmptyLabel(title: "No sessions yet", image: "EmptySessions")
                 } actions: {
                     Button("Add Session") { isShowingForm = true }
                         .frame(minHeight: Theme.minimumTap)
@@ -296,6 +286,8 @@ private struct AmmoSessionsSection: View {
                 }
             }
             if let deleteError { Text(deleteError).foregroundStyle(Theme.error) }
+        } header: {
+            NotebookHeader(title: "Sessions")
         }
         .listRowBackground(Theme.surface)
         .listRowInsets(Theme.rowInsets)

@@ -5,9 +5,6 @@ import SwiftUI
 
 // Shows draft fields and validation while leaving saved records unchanged until Save.
 struct AmmoFormView: View {
-    // Use stacked controls at accessibility sizes so labels stay readable.
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     // Use the same storage as the firearm screen and close this sheet after saving.
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
@@ -26,37 +23,13 @@ struct AmmoFormView: View {
         Form {
             // Identify the purchased product and its lot without requiring optional text.
             Section("Ammo") {
-                // Keep the field label visible even when the entered value scrolls.
-                VStack(alignment: .leading, spacing: Theme.compact) {
-                    Text("Name (required)").font(.subheadline)
-                    TextField("", text: $viewModel.name, axis: .vertical)
-                        .accessibilityLabel("Name (required)")
-                        .frame(minHeight: Theme.minimumTap)
-                }
+                LabeledTextField(title: "Name (required)", text: $viewModel.name)
                 if let error = viewModel.nameError {
                     Text(error).font(.caption).foregroundStyle(Theme.error)
                 }
-                // Keep the field label visible even when the entered value scrolls.
-                VStack(alignment: .leading, spacing: Theme.compact) {
-                    Text("Brand (optional)").font(.subheadline)
-                    TextField("", text: $viewModel.brand, axis: .vertical)
-                        .accessibilityLabel("Brand (optional)")
-                        .frame(minHeight: Theme.minimumTap)
-                }
-                // Keep the field label visible even when the entered value scrolls.
-                VStack(alignment: .leading, spacing: Theme.compact) {
-                    Text("Bullet type (optional)").font(.subheadline)
-                    TextField("", text: $viewModel.bulletType, axis: .vertical)
-                        .accessibilityLabel("Bullet type (optional)")
-                        .frame(minHeight: Theme.minimumTap)
-                }
-                // Keep the field label visible even when the entered value scrolls.
-                VStack(alignment: .leading, spacing: Theme.compact) {
-                    Text("Lot number (optional)").font(.subheadline)
-                    TextField("", text: $viewModel.lotNumber, axis: .vertical)
-                        .accessibilityLabel("Lot number (optional)")
-                        .frame(minHeight: Theme.minimumTap)
-                }
+                LabeledTextField(title: "Brand (optional)", text: $viewModel.brand)
+                LabeledTextField(title: "Bullet type (optional)", text: $viewModel.bulletType)
+                LabeledTextField(title: "Lot number (optional)", text: $viewModel.lotNumber)
             }
             .listRowBackground(Theme.surface)
             .listRowInsets(Theme.rowInsets)
@@ -93,14 +66,7 @@ struct AmmoFormView: View {
 
             // Give optional personal notes enough room to wrap.
             Section("Notes") {
-                // Keep the field label visible above text that can grow onto another line.
-                VStack(alignment: .leading, spacing: Theme.compact) {
-                    Text("Notes (optional)").font(.subheadline)
-                    TextField("", text: $viewModel.notes, axis: .vertical)
-                        .lineLimit(3...)
-                        .accessibilityLabel("Notes (optional)")
-                        .frame(minHeight: Theme.minimumTap)
-                }
+                LabeledTextField(title: "Notes (optional)", text: $viewModel.notes, minimumLines: 3)
             }
             .listRowBackground(Theme.surface)
             .listRowInsets(Theme.rowInsets)

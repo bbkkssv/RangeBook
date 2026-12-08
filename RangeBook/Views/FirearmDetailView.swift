@@ -51,89 +51,83 @@ struct FirearmDetailView: View {
                 // Show the saved photo above the details without cropping away its contents.
                 if let data = firearm.photoData, let image = UIImage(data: data) {
                     Section {
-                        // Keep this detail section together in the shared Surface card.
-                        VStack(alignment: .leading, spacing: Theme.medium) {
-                            Image(uiImage: image).resizable().scaledToFit()
-                                .frame(maxWidth: .infinity, maxHeight: 320)
-                                .clipShape(RoundedRectangle(cornerRadius: Theme.cornerRadius))
-                                .accessibilityLabel("Photo of \(firearm.name)")
-                        }
-                        .modifier(Theme.CardStyle())
+                        // Apply the card directly; this section contains just one view.
+                        Image(uiImage: image).resizable().scaledToFit()
+                            .frame(maxWidth: .infinity, maxHeight: 320)
+                            .clipShape(RoundedRectangle(cornerRadius: Theme.cornerRadius))
+                            .accessibilityLabel("Photo of \(firearm.name)")
+                            .modifier(Theme.CardStyle())
                     }
                     .listRowBackground(Theme.background)
                     .listRowInsets(EdgeInsets())
                 }
                 // Show the identifying details without empty rows for older records.
-                Section("Basics") {
+                Section {
                     // Keep this detail section together in the shared Surface card.
                     VStack(alignment: .leading, spacing: Theme.medium) {
-                        LabeledContent("Kind", value: firearm.kind)
+                        NotebookField(title: "Kind", value: Text(firearm.kind))
                         if !firearm.caliber.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                            LabeledContent("Caliber", value: firearm.caliber)
+                            NotebookField(title: "Caliber", value: Text(firearm.caliber))
                         }
                         if !firearm.manufacturer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                            LabeledContent("Manufacturer", value: firearm.manufacturer)
+                            NotebookField(title: "Manufacturer", value: Text(firearm.manufacturer))
                         }
                         if !firearm.modelName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                            LabeledContent("Model", value: firearm.modelName)
+                            NotebookField(title: "Model", value: Text(firearm.modelName))
                         }
                     }
                     .modifier(Theme.CardStyle())
+                } header: {
+                    NotebookHeader(title: "Basics")
                 }
                 .listRowBackground(Theme.background)
                 .listRowInsets(EdgeInsets())
 
                 if hasBarrelAndOptic {
                     // Display recorded measurements with units so their meaning is clear.
-                    Section("Barrel and Optic") {
+                    Section {
                         // Keep this detail section together in the shared Surface card.
                         VStack(alignment: .leading, spacing: Theme.medium) {
                             if let length = firearm.barrelLengthInches {
-                                LabeledContent("Barrel length") {
-                                    Text("\(length, format: .number) in")
-                                }
+                                NotebookField(title: "Barrel length", value: Text("\(length, format: .number) in"))
                             }
                             if !firearm.twistRate.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                                LabeledContent("Twist rate") {
-                                    Text("\(firearm.twistRate) in")
-                                }
+                                NotebookField(title: "Twist rate", value: Text("\(firearm.twistRate) in"))
                             }
                             if let height = firearm.sightHeightInches {
-                                LabeledContent("Sight height") {
-                                    Text("\(height, format: .number) in")
-                                }
+                                NotebookField(title: "Sight height", value: Text("\(height, format: .number) in"))
                             }
                             if let range = firearm.zeroRangeYards {
-                                LabeledContent("Zero range") {
-                                    Text("\(range, format: .number) yd")
-                                }
+                                NotebookField(title: "Zero range", value: Text("\(range, format: .number) yd"))
                             }
                         }
                         .modifier(Theme.CardStyle())
+                    } header: {
+                        NotebookHeader(title: "Barrel and Optic")
                     }
                     .listRowBackground(Theme.background)
                     .listRowInsets(EdgeInsets())
                 }
 
                 // Show zero as well as higher counts because zero is a recorded value.
-                Section("Round Count") {
-                    // Keep this detail section together in the shared Surface card.
-                    VStack(alignment: .leading, spacing: Theme.medium) {
-                        Text("\(firearm.roundCount, format: .number) rounds")
-                    }
-                    .modifier(Theme.CardStyle())
+                Section {
+                    // Apply the card directly; this section contains just one view.
+                    Text("\(firearm.roundCount, format: .number) rounds")
+                        .modifier(Theme.CardStyle())
+                } header: {
+                    NotebookHeader(title: "Round Count")
                 }
                 .listRowBackground(Theme.background)
                 .listRowInsets(EdgeInsets())
 
                 if !firearm.notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     // Give longer notes their own section so the full text can wrap.
-                    Section("Notes") {
-                        // Keep this detail section together in the shared Surface card.
-                        VStack(alignment: .leading, spacing: Theme.medium) {
-                            Text(firearm.notes)
-                        }
-                        .modifier(Theme.CardStyle())
+                    Section {
+                        // Apply the card directly; this section contains just one view.
+                        Text(firearm.notes)
+                            .modifier(Theme.CardStyle())
+                    } header: {
+                        NotebookHeader(title: "Notes")
                     }
                     .listRowBackground(Theme.background)
                     .listRowInsets(EdgeInsets())
@@ -175,13 +169,11 @@ struct FirearmDetailView: View {
 
                 // Keep deletion at the bottom and ask for confirmation before changing storage.
                 Section {
-                    // Keep this detail section together in the shared Surface card.
-                    VStack(alignment: .leading, spacing: Theme.medium) {
-                        Button("Delete Firearm", role: .destructive) {
-                            isConfirmingDelete = true
-                        }
-                        .foregroundStyle(Theme.error)
+                    // Apply the card directly to the confirmation button.
+                    Button("Delete Firearm", role: .destructive) {
+                        isConfirmingDelete = true
                     }
+                    .foregroundStyle(Theme.error)
                     .modifier(Theme.CardStyle())
                 }
                 .listRowBackground(Theme.background)
@@ -189,13 +181,13 @@ struct FirearmDetailView: View {
 
                 if let deleteError {
                     // Keep the detail screen open and explain why deletion did not succeed.
-                    Section("Could Not Delete") {
-                        // Keep this detail section together in the shared Surface card.
-                        VStack(alignment: .leading, spacing: Theme.medium) {
-                            Text(deleteError)
-                                .foregroundStyle(Theme.error)
-                        }
-                        .modifier(Theme.CardStyle())
+                    Section {
+                        // Apply the card directly; this section contains just one view.
+                        Text(deleteError)
+                            .foregroundStyle(Theme.error)
+                            .modifier(Theme.CardStyle())
+                    } header: {
+                        NotebookHeader(title: "Could Not Delete")
                     }
                     .listRowBackground(Theme.background)
                     .listRowInsets(EdgeInsets())
@@ -368,7 +360,7 @@ private struct FirearmPartsSection: View {
     // Show the total, part rows, and add action as one section of the detail list.
     var body: some View {
         // Place the live total first so cost changes are easy to see.
-        Section("Parts") {
+        Section {
             LabeledContent("Build cost") {
                 Text(firearm.buildCost, format: .currency(code: "USD"))
                     .monospacedDigit()
@@ -444,6 +436,8 @@ private struct FirearmPartsSection: View {
                 Text(deleteError)
                     .foregroundStyle(Theme.error)
             }
+        } header: {
+            NotebookHeader(title: "Parts")
         }
         .listRowBackground(Theme.surface)
         .listRowInsets(Theme.rowInsets)
@@ -464,11 +458,11 @@ private struct FirearmAmmoSection: View {
     // Show the inventory rows, empty guidance, and add action together.
     var body: some View {
         // Keep ammunition separate from firearm parts and their build cost.
-        Section("Ammo") {
+        Section {
             if firearm.ammo.isEmpty {
                 // Offer the existing ammunition form when this list has no records.
                 ContentUnavailableView {
-                    Label("No ammo yet", systemImage: "shippingbox")
+                    NotebookEmptyLabel(title: "No ammo yet", image: "EmptyAmmo")
                 } actions: {
                     Button("Add Ammo") { isShowingForm = true }
                         .frame(minHeight: Theme.minimumTap)
@@ -507,6 +501,8 @@ private struct FirearmAmmoSection: View {
             if let deleteError {
                 Text(deleteError).foregroundStyle(Theme.error)
             }
+        } header: {
+            NotebookHeader(title: "Ammo")
         }
         .listRowBackground(Theme.surface)
         .listRowInsets(Theme.rowInsets)

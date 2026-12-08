@@ -1,6 +1,6 @@
 # Range Book — session handoff
 
-Last updated: 2026-12-01
+Last updated: 2026-12-08
 
 ## Standing rules
 
@@ -111,7 +111,7 @@ Rubric supplied by user on 2026-11-21. Foundation implemented; table describes t
 | 2–5 minute video | User records guided screen/CRUD/app-flow/persistence demonstration; prepare script/checklist |
 | Personal Capstone Template copy | Fill supplied template with actual implementation and verification evidence |
 
-Summary shows firearm count, recorded firearm round counts, total part build cost, and ammunition on hand. Settings now includes appearance, group unit order, and low-stock preferences using AppStorage. The firearm screens meet the five-screen minimum; parts and ammo are now implemented, and historical sessions are implemented.
+Summary shows recorded firearm round counts, total part build cost, and ammunition on hand. Settings now includes appearance, group unit order, and low-stock preferences using AppStorage. The firearm screens meet the five-screen minimum; parts and ammo are now implemented, and historical sessions are implemented.
 
 Optional items supplied: a related SwiftData model, local photo picker, custom icons/vector graphics, animations, charts, and AppStorage settings. They are optional, not MVP blockers. The parts relationship is implemented. Session appearance animation, a recorded-history chart, and an AppStorage sort preference are implemented. A local photo picker and persisted display settings are implemented in Task 9. Do not claim five optional items are complete or required.
 
@@ -345,3 +345,36 @@ Optional items supplied: a related SwiftData model, local photo picker, custom i
 ## Next action
 
 Task 10D is complete. Stop and wait for the user. Task 11 is not authorized.
+
+## Theme assets — December 8, 2026
+
+Added the supplied EmptySessions.svg, EmptyAmmo.svg, and EmptyFirearms.svg to Assets.xcassets as universal template image sets with vector preservation. Source SVGs are unchanged. The later Range Notebook styling pass connects these illustrations to the empty states and installs the supplied app icon.
+
+
+## Range Notebook styling — December 8, 2026
+
+Implemented the approved visual guide using the existing SwiftUI views and Theme colors. Range keeps its compact grouped list, navigation, summary, and actions; its Log Session button now uses a clipboard symbol, firearm headlines have small decorative target stamps, and day headings have notebook rules. There is still no divider below Log Session.
+
+Firearm rows retain saved photos and use scaled caliber tiles when there is no photo. Common labels are 5.56, 9mm, and .223W; VoiceOver receives the full caliber. Firearm, ammo, and session details use small-cap ruled headings and consistent label/value fields. Fields stack vertically at accessibility text sizes. The three supplied template SVGs now illustrate the corresponding empty states, with existing add actions preserved. Decorative images and rules are hidden from VoiceOver.
+
+Summary totals have small decorative symbols, and chart grids use faint dashed rules that strengthen with Increase Contrast. The supplied opaque 1024-pixel PNG is registered as AppIcon. No textures, packages, model changes, calculations, or new features were added. No automated tests were added or run.
+
+BuildProject passes. A read-only baseline contains 3 firearms, 10 parts, 4 ammo records, and 6 sessions. New text/icon combinations meet 4.5:1 contrast across all four asset variants: SecondaryText on Background minimum 5.14:1, on Surface 5.75:1; PrimaryText on Surface 14.14:1; Olive on OliveTint 4.77:1; Brass on Background 4.51:1 and Surface 5.05:1. Decorative rules deliberately use lower contrast. Simulator checks passed for Range, firearm tiles, firearm/ammo/session details, and Summary in Light and Dark, with representative Increase Contrast and largest Dynamic Type checks. Headers wrap and fields stack at accessibility sizes; no new overlap or clipping was observed. Range still shows five complete sample rows at normal size. Its current rolling total is 4 sessions and 90 rounds on December 8 because the November 2 sessions fall outside 30 days. The final read-only fingerprint exactly matches the baseline for every row in all four model tables; no saved data changed. git diff --check passes. The Home screen shows the supplied app icon, and all three compiled SVG assets load successfully through UIImage(named:). A temporary ImageRenderer render also completed; inspecting that temporary composite was not completed after a tool delay. Actual empty screens were not forced by deleting records. Restored Dark appearance, Inches, low-stock threshold 40, normal text size, and Increase Contrast off. The device interaction session is closed. Styling is complete; stop and wait. Task 11 remains unauthorized.
+
+
+## Code simplicity review — December 8, 2026
+
+Reviewed the app entry, models, sample data, statistics, view models, forms, detail screens, shared components, and summary/comparison screens for unnecessary code. Kept the plain SwiftUI/SwiftData organization and all existing features. No schema, IDs, stored properties, validation rules, save/rollback operations, inventory arithmetic, or persisted preference keys changed.
+
+Replaced 16 repeated visible-label/TextField blocks across FirearmFormView, PartFormView, AmmoFormView, and SessionFormView with LabeledTextField.swift. It is a small ordinary SwiftUI view with a real Binding, the existing visible/accessibility title, the same expanding vertical text entry and 44-point minimum height, and three initial lines for notes. Validation messages remain in the original forms. This mirrors the existing LabeledNumberField without a protocol, generic form framework, or storage layer.
+
+Removed 11 single-child VStack wrappers from firearm, ammo, and session detail cards. The existing CardStyle already provides padding, full width, and leading alignment. Removed unused dynamicTypeSize environment properties from the part, ammo, and session forms. Kept all environment properties that actually control accessibility layouts.
+
+Replaced the Summary category array's empty-array/append loop with a direct map followed by the same sort. The comparison summary now finds its best session once and uses that result for both units. The statistical formulas, averaging weights, tie rules, and chart values are unchanged. Clarified the chart legend comment: one existing modifier controls its position and the other its visibility; both are required by this SDK. Updated comments around the shared field and simplified cards so students can follow the purpose of the remaining code.
+
+Kept the transactional rollback paths, actual inventory deduction tracking, draft form values, explicit sheet selection captures, custom accessible deletion confirmation, and accessibility-specific layout/touch-target adjustments. These protect real behavior and are not unnecessary layers. No automated tests were added or run. BuildProject passes. Targeted simulator checks confirmed temporary draft editing and cancellation in all four forms (firearm manufacturer, ammo lot number, part notes, session location), wrapped three-line notes, the named firearm delete confirmation (canceled), and unchanged Comparison values and Summary totals (3 firearms, 120 rounds, $3,775 build cost, 80 rounds on hand). A read-only fingerprint matches the pre-cleanup contents of all four model tables exactly: 3 firearms, 10 parts, 4 ammo records, 6 sessions. The models and SessionStats.swift also remain byte-for-byte unchanged. This cleanup removes a net 102 Swift lines while keeping the existing behavior. Largest Dynamic Type verification also passed: the shared session notes field accepts edits, wraps, and preserves its three-line minimum. All temporary edits were canceled. Restored normal text size and retained Dark/Inches/40 with Increase Contrast off; the device session is closed. Existing validation rules were source-reviewed and unchanged; this pass did not repeat every prior validation scenario. Cleanup is complete. Stop and wait; Task 11 has not started.
+
+
+## Summary count removal — December 8, 2026
+
+Removed the Firearms count card completely for both All Firearms and individual filters. Removed its firearmCount property and the selected.count assignment from SummaryData construction. Summary retains total rounds fired, total build cost, ammo on hand, the firearm filter, and all three charts. Inventory records and persistence are unchanged. Earlier verification totals in these notes are historical; they do not describe a current firearm-count card. BuildProject and git diff --check pass. Simulator verification confirms exactly three cards and no firearm-count card under either filter: All Firearms shows 120 rounds, $3,775 build cost, and 80 rounds on hand; Range 9 shows 50 rounds, $0, and 0 rounds on hand. Charts and their empty messages remain correct. Restored All Firearms; Light appearance and other preferences were untouched. No records were changed, no tests added, and the interaction session is closed.

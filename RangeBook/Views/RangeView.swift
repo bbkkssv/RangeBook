@@ -58,9 +58,9 @@ struct RangeView: View {
                     Button {
                         isShowingForm = true
                     } label: {
-                        // Keep the plus and label centered in the full-width action.
+                        // Keep the clipboard and label centered in the full-width action.
                         HStack(spacing: Theme.small) {
-                            Image(systemName: "plus")
+                            Image(systemName: "pencil.and.list.clipboard")
                             Text("Log Session")
                         }
                         .font(.headline)
@@ -85,16 +85,16 @@ struct RangeView: View {
                     Section("Recent Sessions") {
                         if !canLog {
                             ContentUnavailableView {
-                                Label("Add a firearm and its ammo first", systemImage: "target")
+                                NotebookEmptyLabel(title: "Add a firearm and its ammo first", image: "EmptyFirearms")
                             } actions: {
                                 Button("Go to Firearms", action: openFirearms)
                                     .frame(minHeight: Theme.minimumTap)
                             }
                         } else if sessions.isEmpty {
                             ContentUnavailableView {
-                                Label("No sessions yet", systemImage: "calendar")
+                                NotebookEmptyLabel(title: "No sessions yet", image: "EmptySessions")
                             } description: {
-                                Text("Use Log Session above to record your first visit.")
+                                Text("Tap Log Session after your next range trip.")
                             } actions: {
                                 Button("Log Session") { isShowingForm = true }
                                     .frame(minHeight: Theme.minimumTap)
@@ -121,8 +121,7 @@ struct RangeView: View {
                             }
                         }
                     } header: {
-                        Text(day, format: .dateTime.weekday(.abbreviated).month(.abbreviated).day())
-                            .textCase(nil)
+                        NotebookHeader(title: day.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
                     }
                     .listRowBackground(Theme.surface)
                     .listRowInsets(
@@ -229,9 +228,16 @@ private struct RangeSessionRow: View {
         layout {
             // Give the firearm the strongest text weight; only the ammo name truncates.
             VStack(alignment: .leading, spacing: Theme.compact) {
-                Text(session.ammo?.firearm?.name ?? "Unavailable firearm")
-                    .font(.headline)
-                    .fixedSize(horizontal: false, vertical: true)
+                // Add a small target marker without giving the row another line.
+                HStack(alignment: .top, spacing: Theme.small) {
+                    Image(systemName: "target").font(.caption)
+                        .foregroundStyle(Theme.olive).padding(Theme.compact)
+                        .background(Theme.oliveTint, in: RoundedRectangle(cornerRadius: Theme.small))
+                        .accessibilityHidden(true)
+                    Text(session.ammo?.firearm?.name ?? "Unavailable firearm")
+                        .font(.headline)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Text(session.ammo?.name ?? "Unavailable ammo")
                     .font(.subheadline).foregroundStyle(Theme.secondaryText)
                     .lineLimit(1).truncationMode(.tail)

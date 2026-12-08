@@ -5,9 +5,6 @@ import SwiftUI
 
 // Edits a draft session and closes only after cancellation or a successful save.
 struct SessionFormView: View {
-    // Use stacked controls at accessibility sizes so labels stay readable.
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     // Use the shared storage context and the sheet's dismissal action.
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
@@ -91,13 +88,7 @@ struct SessionFormView: View {
                 if let error = viewModel.dateError {
                     Text(error).font(.caption).foregroundStyle(Theme.error)
                 }
-                // Keep the field label visible even when the entered value scrolls.
-                VStack(alignment: .leading, spacing: Theme.compact) {
-                    Text("Location (optional)").font(.subheadline)
-                    TextField("", text: $viewModel.location, axis: .vertical)
-                        .accessibilityLabel("Location (optional)")
-                        .frame(minHeight: Theme.minimumTap)
-                }
+                LabeledTextField(title: "Location (optional)", text: $viewModel.location)
             }
             .listRowBackground(Theme.surface)
             .listRowInsets(Theme.rowInsets)
@@ -157,14 +148,7 @@ struct SessionFormView: View {
 
             // Keep longer optional notes readable as they wrap.
             Section("Notes") {
-                // Keep the field label visible above text that can grow onto another line.
-                VStack(alignment: .leading, spacing: Theme.compact) {
-                    Text("Notes (optional)").font(.subheadline)
-                    TextField("", text: $viewModel.notes, axis: .vertical)
-                        .lineLimit(3...)
-                        .accessibilityLabel("Notes (optional)")
-                        .frame(minHeight: Theme.minimumTap)
-                }
+                LabeledTextField(title: "Notes (optional)", text: $viewModel.notes, minimumLines: 3)
             }
             .listRowBackground(Theme.surface)
             .listRowInsets(Theme.rowInsets)

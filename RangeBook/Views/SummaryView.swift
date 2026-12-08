@@ -41,11 +41,10 @@ struct SummaryView: View {
                     columns: dynamicTypeSize.isAccessibilitySize
                         ? [GridItem(.flexible())] : [GridItem(.adaptive(minimum: 145))], spacing: Theme.medium
                 ) {
-                    SummaryStatCard(title: "Firearms", value: summary.firearmCount.formatted())
-                    SummaryStatCard(title: "Total rounds fired", value: "\(summary.roundsFired.formatted()) rounds")
+                    SummaryStatCard(title: "Total rounds fired", symbol: "list.bullet.clipboard", value: "\(summary.roundsFired.formatted()) rounds")
                     SummaryStatCard(
-                        title: "Total build cost", value: summary.buildCost.formatted(.currency(code: "USD")))
-                    SummaryStatCard(title: "Ammo on hand", value: "\(summary.roundsOnHand.formatted()) rounds")
+                        title: "Total build cost", symbol: "dollarsign.circle", value: summary.buildCost.formatted(.currency(code: "USD")))
+                    SummaryStatCard(title: "Ammo on hand", symbol: "shippingbox", value: "\(summary.roundsOnHand.formatted()) rounds")
                 }
                 SummaryGroupChart(points: summary.groups)
                 SummaryBarChart(
@@ -83,12 +82,15 @@ struct SummaryView: View {
 private struct SummaryStatCard: View {
     // Receive formatted text; inventory arithmetic stays in the view model.
     let title: String
+    let symbol: String
     let value: String
 
     // Keep the label above its total so cards remain readable at narrow widths.
     var body: some View {
         // Align both pieces of text at the start of the card.
         VStack(alignment: .leading, spacing: Theme.small) {
+            Image(systemName: symbol).font(.subheadline)
+                .foregroundStyle(Theme.secondaryText).accessibilityHidden(true)
             Text(title).font(.caption).foregroundStyle(Theme.secondaryText)
             Text(value).font(Theme.statNumber)
         }
@@ -100,6 +102,8 @@ private struct SummaryStatCard: View {
 
 // Connects recorded groups by ammunition, with visible points even for a single session.
 private struct SummaryGroupChart: View {
+    // Increase grid visibility when the user requests stronger contrast.
+    @Environment(\.colorSchemeContrast) private var contrast
     // Keep the plot and a full-size data legend readable at accessibility sizes.
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -115,7 +119,7 @@ private struct SummaryGroupChart: View {
     var body: some View {
         // Give the title, caption, and plot one shared card.
         VStack(alignment: .leading, spacing: Theme.medium) {
-            Text("Group Size over Time").font(.headline)
+            NotebookHeader(title: "Group Size over Time")
             Text("Each point is a recorded session; each line is one ammo record.")
                 .font(.caption).foregroundStyle(Theme.secondaryText)
             if points.isEmpty {
@@ -138,7 +142,9 @@ private struct SummaryGroupChart: View {
                 .chartForegroundStyleScale(range: [Theme.brass, Theme.olive, Theme.secondaryText, Theme.text])
                 .chartYAxis {
                     AxisMarks(values: .automatic(desiredCount: 4)) {
-                        AxisGridLine()
+                        // Dashed rules suggest notebook paper without competing with recorded values.
+                        AxisGridLine(stroke: StrokeStyle(lineWidth: contrast == .increased ? 1 : 0.5, dash: [Theme.compact, Theme.compact]))
+                            .foregroundStyle(Theme.secondaryText.opacity(contrast == .increased ? 0.65 : 0.25))
                         AxisValueLabel().foregroundStyle(Theme.secondaryText)
                     }
                 }
@@ -150,12 +156,15 @@ private struct SummaryGroupChart: View {
                 }
                 .chartXAxis {
                     AxisMarks(values: .automatic(desiredCount: dynamicTypeSize.isAccessibilitySize ? 2 : 4)) {
-                        AxisGridLine()
+                        // Dashed rules suggest notebook paper without competing with recorded values.
+                        AxisGridLine(stroke: StrokeStyle(lineWidth: contrast == .increased ? 1 : 0.5, dash: [Theme.compact, Theme.compact]))
+                            .foregroundStyle(Theme.secondaryText.opacity(contrast == .increased ? 0.65 : 0.25))
                         AxisTick()
                         AxisValueLabel(format: .dateTime.month(.abbreviated).day())
                             .foregroundStyle(Theme.secondaryText)
                     }
                 }
+                // Keep the legend below the plot, using full data rows instead at accessibility sizes.
                 .chartLegend(position: .bottom)
                 .chartLegend(dynamicTypeSize.isAccessibilitySize ? .hidden : .visible)
                 .frame(height: dynamicTypeSize.isAccessibilitySize ? 400 : 280)
@@ -178,6 +187,8 @@ private struct SummaryGroupChart: View {
 
 // Uses the same horizontal chart layout for recorded velocities and category costs.
 private struct SummaryBarChart: View {
+    // Increase grid visibility when the user requests stronger contrast.
+    @Environment(\.colorSchemeContrast) private var contrast
     // Move long labels below the plot when large text would crowd the bars.
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -193,7 +204,7 @@ private struct SummaryBarChart: View {
     var body: some View {
         // Group the chart and its explanation inside one rounded card.
         VStack(alignment: .leading, spacing: Theme.medium) {
-            Text(title).font(.headline)
+            NotebookHeader(title: title)
             Text(caption).font(.caption).foregroundStyle(Theme.secondaryText)
             if bars.isEmpty {
                 Text(emptyMessage).foregroundStyle(Theme.secondaryText)
@@ -212,7 +223,9 @@ private struct SummaryBarChart: View {
                 }
                 .chartXAxis {
                     AxisMarks(values: .automatic(desiredCount: dynamicTypeSize.isAccessibilitySize ? 2 : 4)) {
-                        AxisGridLine()
+                        // Dashed rules suggest notebook paper without competing with recorded values.
+                        AxisGridLine(stroke: StrokeStyle(lineWidth: contrast == .increased ? 1 : 0.5, dash: [Theme.compact, Theme.compact]))
+                            .foregroundStyle(Theme.secondaryText.opacity(contrast == .increased ? 0.65 : 0.25))
                         AxisValueLabel().foregroundStyle(Theme.secondaryText)
                     }
                 }

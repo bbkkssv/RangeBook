@@ -40,8 +40,12 @@ struct AmmoComparisonSummary {
         self.ammo = ammo
         sessionCount = ammo.sessions.count
         totalRounds = ammo.sessions.reduce(0) { $0 + $1.roundsFired }
-        bestGroup = ammo.bestGroupMOA
-        bestGroupInches = SessionStats.bestGroupSession(ammo.sessions)?.groupSizeInches
+        // Find the best session once so both units describe that same recorded group.
+        let bestSession = SessionStats.bestGroupSession(ammo.sessions)
+        bestGroup = bestSession.flatMap {
+            SessionStats.groupMOA(groupInches: $0.groupSizeInches, distanceYards: $0.distanceYards)
+        }
+        bestGroupInches = bestSession?.groupSizeInches
         averageGroupInches = SessionStats.averageGroupInches(ammo.sessions)
         averageGroup = SessionStats.averageGroupMOA(ammo.sessions)
         averageVelocity = SessionStats.averageVelocityAcrossSessions(ammo.sessions)
