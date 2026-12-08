@@ -92,7 +92,8 @@ struct FirearmDetailView: View {
                                 NotebookField(title: "Barrel length", value: Text("\(length, format: .number) in"))
                             }
                             if !firearm.twistRate.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                                NotebookField(title: "Twist rate", value: Text("\(firearm.twistRate) in"))
+                                // The saved ratio already describes the twist rate, such as 1:7.
+                                NotebookField(title: "Twist rate", value: Text(firearm.twistRate))
                             }
                             if let height = firearm.sightHeightInches {
                                 NotebookField(title: "Sight height", value: Text("\(height, format: .number) in"))

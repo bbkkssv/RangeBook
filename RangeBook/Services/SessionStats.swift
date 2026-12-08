@@ -58,12 +58,6 @@ enum SessionStats {
         })
     }
 
-    // Formula: session-average velocity = sum of session means ÷ sessions with readings.
-    // Each session has equal weight here; sessions without readings are excluded.
-    static func averageVelocityAcrossSessions(_ sessions: [RangeSession]) -> Double? {
-        average(sessions.compactMap { average($0.velocities) })
-    }
-
     // Formula: average SD = sum of eligible session sample SDs ÷ eligible session count.
     // A session needs at least three readings to contribute an SD.
     static func averageSDAcrossSessions(_ sessions: [RangeSession]) -> Double? {

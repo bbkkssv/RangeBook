@@ -1,0 +1,15 @@
+# macOS file browser metadata
+.DS_Store
+
+# Xcode preferences, breakpoints, and window state belong to each developer
+xcuserdata/
+*.xcuserstate
+
+# Generated build products and indexes
+DerivedData/
+build/
+.build/
+*.hmap
+*.ipa
+*.dSYM
+*.dSYM.zip

@@ -46,7 +46,7 @@ struct AmmoDetailView: View {
                             }
                         }
                         if let average = ammo.averageSessionVelocity {
-                            NotebookField(title: "Session average velocity", value: Text("\(average, format: .number.precision(.fractionLength(0))) fps"))
+                            NotebookField(title: "Average velocity", value: Text("\(average, format: .number.precision(.fractionLength(0))) fps"))
                         }
                         LowStockBadge(roundsOnHand: ammo.roundsOnHand)
                         NotebookField(title: "Rounds on hand", value: Text("\(ammo.roundsOnHand, format: .number) rounds"))

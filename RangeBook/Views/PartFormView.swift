@@ -52,8 +52,8 @@ struct PartFormView: View {
                     Text("Installed on")
                     DatePicker("Installed on", selection: $viewModel.installedOn, displayedComponents: .date)
                         .labelsHidden()
-                        // Enlarge the compact native date button itself, not just its surrounding row.
-                        .scaleEffect(x: 1, y: Theme.minimumTap / 34.7)
+                        // Let the system size this control without stretching its text or symbols.
+                        .controlSize(.large)
                         .frame(minHeight: Theme.minimumTap)
                 }
             }

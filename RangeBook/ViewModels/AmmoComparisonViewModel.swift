@@ -48,7 +48,8 @@ struct AmmoComparisonSummary {
         bestGroupInches = bestSession?.groupSizeInches
         averageGroupInches = SessionStats.averageGroupInches(ammo.sessions)
         averageGroup = SessionStats.averageGroupMOA(ammo.sessions)
-        averageVelocity = SessionStats.averageVelocityAcrossSessions(ammo.sessions)
+        // Match ammo detail and Summary by giving each individual reading equal weight.
+        averageVelocity = ammo.averageSessionVelocity
         averageSD = SessionStats.averageSDAcrossSessions(ammo.sessions)
         costPerRound = ammo.costPerRound
         roundsOnHand = ammo.roundsOnHand

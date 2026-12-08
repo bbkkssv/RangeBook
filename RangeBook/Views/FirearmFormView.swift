@@ -70,12 +70,10 @@ struct FirearmFormView: View {
                         Text("Pistol").tag("Pistol")
                     }
                     .pickerStyle(.menu)
-                    // A large bordered menu gives the choice a visible, full-size touch target.
+                    // Use the native large bordered style to make this menu easy to find.
                     .buttonStyle(.bordered)
                     .controlSize(.large)
                     .foregroundStyle(Theme.text)
-                    // Menu pickers keep a roughly 34-point native button inside a larger frame.
-                    .scaleEffect(x: 1, y: Theme.minimumTap / 34)
                     .frame(minHeight: Theme.minimumTap)
                     .contentShape(Rectangle())
                 } else {
@@ -84,8 +82,8 @@ struct FirearmFormView: View {
                         Text("Pistol").tag("Pistol")
                     }
                     .pickerStyle(.segmented)
-                    // The native segments are 32 points tall; enlarge their actual touch area to 44.
-                    .scaleEffect(x: 1, y: Theme.minimumTap / 32)
+                    // Let the system size this control without stretching its text or symbols.
+                    .controlSize(.large)
                     .frame(minHeight: Theme.minimumTap)
                 }
                 LabeledTextField(title: "Caliber (required)", text: $viewModel.caliber)

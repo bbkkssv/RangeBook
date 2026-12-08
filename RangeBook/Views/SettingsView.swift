@@ -14,10 +14,10 @@ struct SettingsView: View {
     @State private var dataMessage: String?
     @State private var dataError: String?
 
-    // Share these keys with the root view and the small display components.
+    // Share these keys with the root and badges; new installs warn at 20 rounds or fewer.
     @AppStorage("appearance") private var appearance = "System"
     @AppStorage("groupDisplay") private var groupDisplay = "MOA"
-    @AppStorage("lowStockThreshold") private var lowStockThreshold = 50
+    @AppStorage("lowStockThreshold") private var lowStockThreshold = 20
 
     // Read the installed app version rather than keeping a second hard-coded version.
     private var version: String {
@@ -38,12 +38,10 @@ struct SettingsView: View {
                         Text("Dark").tag("Dark")
                     }
                     .pickerStyle(.menu)
-                    // A large bordered menu gives the choice a visible, full-size touch target.
+                    // Use the native large bordered style to make this menu easy to find.
                     .buttonStyle(.bordered)
                     .controlSize(.large)
                     .foregroundStyle(Theme.text)
-                    // Menu pickers keep a roughly 34-point native button inside a larger frame.
-                    .scaleEffect(x: 1, y: Theme.minimumTap / 34)
                     .frame(minHeight: Theme.minimumTap)
                     .contentShape(Rectangle())
                 } else {
@@ -53,8 +51,8 @@ struct SettingsView: View {
                         Text("Dark").tag("Dark")
                     }
                     .pickerStyle(.segmented)
-                    // Enlarge the native 32-point segments so their touch targets reach 44 points.
-                    .scaleEffect(x: 1, y: Theme.minimumTap / 32)
+                    // Let the system size this control without stretching its text or symbols.
+                    .controlSize(.large)
                     .frame(minHeight: Theme.minimumTap)
                 }
             }
@@ -69,12 +67,10 @@ struct SettingsView: View {
                         Text("Inches").tag("Inches")
                     }
                     .pickerStyle(.menu)
-                    // A large bordered menu gives the choice a visible, full-size touch target.
+                    // Use the native large bordered style to make this menu easy to find.
                     .buttonStyle(.bordered)
                     .controlSize(.large)
                     .foregroundStyle(Theme.text)
-                    // Menu pickers keep a roughly 34-point native button inside a larger frame.
-                    .scaleEffect(x: 1, y: Theme.minimumTap / 34)
                     .frame(minHeight: Theme.minimumTap)
                     .contentShape(Rectangle())
                 } else {
@@ -83,8 +79,8 @@ struct SettingsView: View {
                         Text("Inches").tag("Inches")
                     }
                     .pickerStyle(.segmented)
-                    // Enlarge the native 32-point segments so their touch targets reach 44 points.
-                    .scaleEffect(x: 1, y: Theme.minimumTap / 32)
+                    // Let the system size this control without stretching its text or symbols.
+                    .controlSize(.large)
                     .frame(minHeight: Theme.minimumTap)
                 }
                 Text("The other unit appears underneath. Group rankings still use MOA to account for distance.")
@@ -94,14 +90,14 @@ struct SettingsView: View {
             .listRowInsets(Theme.rowInsets)
             // A stock count at or below this threshold gets the same badge everywhere.
             Section("Low Stock Warning") {
-                // Keep the label separate so enlarging the stepper does not stretch its text.
+                // Keep the stock label above the native stepper so both remain readable.
                 VStack(alignment: .leading, spacing: Theme.small) {
                     Text("Low stock: \(lowStockThreshold) rounds")
                     Stepper("Low stock: \(lowStockThreshold) rounds", value: $lowStockThreshold, in: 0...100_000)
                         .labelsHidden()
-                        // Native buttons stay 32 points tall even when their surrounding frame grows.
-                        .scaleEffect(Theme.minimumTap / 32, anchor: .leading)
-                        .frame(height: Theme.minimumTap)
+                        // Let the system size this control without stretching its text or symbols.
+                        .controlSize(.large)
+                        .frame(minHeight: Theme.minimumTap)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }

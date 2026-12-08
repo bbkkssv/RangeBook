@@ -37,7 +37,10 @@ struct RangeView: View {
         let recent = recentSessions
         if !recent.isEmpty {
             let rounds = recent.reduce(0) { $0 + $1.roundsFired }
-            return "Last 30 days: \(recent.count) sessions · \(rounds) rounds"
+            // Match singular wording to a single recorded session or round.
+            let sessionUnit = recent.count == 1 ? "session" : "sessions"
+            let roundUnit = rounds == 1 ? "round" : "rounds"
+            return "Last 30 days: \(recent.count) \(sessionUnit) · \(rounds) \(roundUnit)"
         }
         if let latest = sessions.first {
             return "Last session: \(latest.date.formatted(.dateTime.month(.abbreviated).day()))"

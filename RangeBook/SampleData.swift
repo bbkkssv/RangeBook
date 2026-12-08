@@ -45,20 +45,20 @@ enum SampleData {
             hornady.ballisticCoefficient = 0.395
             hornady.advertisedVelocityFPS = 2790
             addSession(
-                day: 2, distance: 100, rounds: 10, group: 1.10,
+                daysAgo: 24, distance: 100, rounds: 10, group: 1.10,
                 readings: [2771, 2785, 2779, 2768, 2790], to: hornady, in: context)
             addSession(
-                day: 16, distance: 100, rounds: 10, group: 0.95,
+                daysAgo: 10, distance: 100, rounds: 10, group: 0.95,
                 readings: [2780, 2776, 2788, 2783, 2771], to: hornady, in: context)
 
             let federal = addAmmo(
                 "Federal 55 gr FMJ", brand: "Federal", weight: 55, type: "FMJ",
                 price: 22, to: firearm, in: context)
             addSession(
-                day: 2, distance: 100, rounds: 20, group: 2.60,
+                daysAgo: 24, distance: 100, rounds: 20, group: 2.60,
                 readings: [3120, 3088, 3135, 3101, 3142], to: federal, in: context)
             addSession(
-                day: 16, distance: 100, rounds: 20, group: 2.35,
+                daysAgo: 10, distance: 100, rounds: 20, group: 2.35,
                 readings: [], to: federal, in: context)
             added += 1
         }
@@ -84,7 +84,7 @@ enum SampleData {
             ammo.ballisticCoefficient = 0.362
             ammo.advertisedVelocityFPS = 2750
             addSession(
-                day: 9, distance: 200, rounds: 10, group: 1.80,
+                daysAgo: 17, distance: 200, rounds: 10, group: 1.80,
                 readings: [2742, 2751, 2748, 2739, 2756], to: ammo, in: context)
             added += 1
         }
@@ -102,7 +102,7 @@ enum SampleData {
                 "Blazer Brass 124 gr FMJ", brand: "Blazer", weight: 124, type: "FMJ",
                 price: 16, to: firearm, in: context)
             addSession(
-                day: 23, distance: 15, rounds: 50, group: 3.2,
+                daysAgo: 3, distance: 15, rounds: 50, group: 3.2,
                 readings: [], to: ammo, in: context)
             added += 1
         }
@@ -147,15 +147,16 @@ enum SampleData {
         return ammo
     }
 
-    // Use November 2026 at local noon so the requested calendar dates display correctly.
+    // Place new sample sessions within the past month using local calendar days.
     // Reuse the normal count adjustment so later edits and deletions reverse these sessions correctly.
     private static func addSession(
-        day: Int, distance: Double, rounds: Int, group: Double,
+        daysAgo: Int, distance: Double, rounds: Int, group: Double,
         readings: [Double], to ammo: Ammo, in context: ModelContext
     ) {
         let session = RangeSession(distanceYards: distance, roundsFired: rounds)
-        let calendar = Calendar(identifier: .gregorian)
-        if let date = calendar.date(from: DateComponents(year: 2026, month: 11, day: day, hour: 12)) {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        if let date = calendar.date(byAdding: .day, value: -daysAgo, to: today) {
             session.date = date
         }
         session.groupSizeInches = group

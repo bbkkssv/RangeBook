@@ -4,9 +4,9 @@ import SwiftUI
 
 // Keeps one inclusive stock check for both ammunition rows and detail screens.
 struct LowStockBadge: View {
-    // Observe the preference so changing Settings refreshes visible badges immediately.
+    // Default to 20 rounds; a saved Settings choice refreshes visible badges immediately.
     let roundsOnHand: Int
-    @AppStorage("lowStockThreshold") private var threshold = 50
+    @AppStorage("lowStockThreshold") private var threshold = 20
 
     // Include zero stock and exactly the chosen threshold in the warning.
     var body: some View {

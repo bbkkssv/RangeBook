@@ -28,17 +28,15 @@ struct AmmoComparisonView: View {
                     }
                 }
                 .pickerStyle(.menu)
-                // A large bordered menu gives the choice a visible, full-size touch target.
+                // Use the native large bordered style to make this menu easy to find.
                 .buttonStyle(.bordered)
                 .controlSize(.large)
                 .foregroundStyle(Theme.text)
-                // Menu pickers keep a roughly 34-point native button inside a larger frame.
-                .scaleEffect(x: 1, y: Theme.minimumTap / 34)
                 .frame(minHeight: Theme.minimumTap)
                 .contentShape(Rectangle())
 
                 Text(
-                    "Group and velocity averages give each recorded session equal weight. Average SD includes sessions with at least three readings. Group rankings use MOA so distances remain comparable."
+                    "Group averages give each measured session equal weight. Average velocity uses all individual readings. Average SD is the mean of session SDs for sessions with at least three readings. Group rankings use MOA so distances remain comparable."
                 )
                 .font(.footnote).foregroundStyle(Theme.secondaryText)
 
