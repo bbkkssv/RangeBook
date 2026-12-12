@@ -6,6 +6,9 @@ import SwiftUI
 // Sets up storage once and supplies it to the app's screens.
 @main
 struct MyApp: App {
+    // Create one account state for the lifetime of the app and share it with all screens.
+    @State private var auth = AuthViewModel()
+
     // Keep either the opened container or its error so startup can show the right screen.
     private let containerResult: Result<ModelContainer, Error> = Result {
         // Explicitly disable cloud sync; all records stay on this device.
@@ -41,6 +44,7 @@ struct MyApp: App {
             case .success(let container):
                 ContentView()
                     .modelContainer(container)
+                    .environment(auth)
             case .failure:
                 ContentUnavailableView(
                     "Could Not Open Records",

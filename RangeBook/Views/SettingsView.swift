@@ -5,6 +5,9 @@ import SwiftUI
 
 // Uses AppStorage so settings update the app immediately and survive relaunch.
 struct SettingsView: View {
+    // Read the local account and sign out without touching saved inventory.
+    @Environment(AuthViewModel.self) private var auth
+
     // Use stacked controls at accessibility sizes so labels stay readable.
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -38,6 +41,15 @@ struct SettingsView: View {
     var body: some View {
         // Let settings and explanatory text scroll on smaller screens.
         Form {
+            // Show the saved username and return to login when the owner signs out.
+            Section("Account") {
+                Text("Signed in as \(auth.savedUsername)")
+                    .fixedSize(horizontal: false, vertical: true)
+                Button("Sign Out") { auth.signOut() }
+                    .frame(minHeight: Theme.minimumTap)
+            }
+            .listRowBackground(Theme.surface)
+            .listRowInsets(Theme.rowInsets)
             // Apply the selected theme at the root so it covers every tab and sheet.
             Section("Appearance") {
                 // Let the same choices expand into a menu at the largest text sizes.
@@ -138,7 +150,7 @@ struct SettingsView: View {
                 LabeledContent("App", value: "Range Book")
                 LabeledContent("Version", value: version)
                 Text("All data stays on this phone.")
-                Text("No accounts or login.").foregroundStyle(Theme.secondaryText)
+                Text("One local account. No online services.").foregroundStyle(Theme.secondaryText)
             }
             .listRowBackground(Theme.surface)
             .listRowInsets(Theme.rowInsets)

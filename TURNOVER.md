@@ -1,5 +1,13 @@
 # Range Book — session handoff
 
+## Task 12 — Local login (December 12, 2026)
+
+Added KeychainHelper, AuthViewModel, and LoginView. One on-device account gates the existing tabs. Username requires at least three trimmed characters; passwords require eight characters and matching confirmation. Login compares usernames without case sensitivity, uses the requested incorrect-credentials message, and clears both password drafts after every attempt. Only the username and signed-in flag use UserDefaults, under accountUsername and isSignedIn. A cryptographically random 32-byte salt and CryptoKit SHA256 hash share one generic-password Keychain item under service RangeBook, accessible only while this device is unlocked. Plain passwords are never persisted.
+
+MyApp owns one observable account state and supplies it through the environment. ContentView and its preview receive that state. Settings starts with the account name and Sign Out; About describes the local account. Signing out clears navigation and session state without deleting records. Forgot password requires confirmation, calls SampleData.eraseAll(in:) first, and removes the account only after data erasure succeeds. Errors keep the login screen available with explanatory text. The four SwiftData models are unchanged; no packages, network code, or tests were added.
+
+BuildProject and git diff --check pass. Simulator checks passed for trimmed username validation, short password, mismatched confirmation, cleared password drafts, keyboard Return submission, account creation, sign-out, incorrect password, case-insensitive correct login, signed-in relaunch, canceled reset, and confirmed reset. Sign-out preserved 3 firearms, 10 parts, 4 ammo records, and 6 sessions. The explicitly authorized reset left all four tables empty and returned to Create Account. Normal Light and Dark login layouts were readable. The largest accessibility text size also passed: fields, labels, and the submit button wrap and scroll without clipping. Restored normal text size and the original Dark appearance. Relaunch checks used a new process. Final verification leaves the simulator at Create Account with no saved account or inventory records; the interaction session is closed.
+
 ## Timer removal — December 10, 2026
 
 At the user's request, removed ShotTimerView.swift and ShotTimerViewModel.swift from the project and moved the files to Trash. Removed the Timer tab from ContentView and restored its four-tab comments. ContentView remains in place. Project search finds no remaining shot-timer references. BuildProject and git diff --check pass. No tests or simulator walkthrough were run. The typed low-stock threshold and Summary layout changes are preserved.
@@ -18,13 +26,13 @@ Last updated: 2026-12-12
 
 - Reply format: use plain, copy-and-paste-ready paragraphs. Do not use breakout sections, headings, or bullet lists in replies. The user specifically means progress messages and tool cards interrupt copying the conversation: minimize unnecessary tool calls and keep the final report self-contained. Required tool cards are controlled by Xcode.
 
-- No accounts, sign-up, or login. Range Book stores a personal inventory locally.
+- Task 12 adds one on-device account for class: username and signed-in flag in UserDefaults, random salt and SHA256 hash in Keychain. No plaintext password, online account, or network service. This supersedes the earlier no-login rule.
 - iPhone only. Supported platforms are iOS device and iOS simulator; device family is iPhone. macOS and visionOS were removed from supported platforms.
 - Keep the current iOS deployment target: 27.2. The earlier iOS 17 requirement is dropped. Keep the current SwiftUI Tab API.
 - Use plain SwiftUI and SwiftData, as taught in an iOS course. No third-party packages, custom protocols, generics, dependency injection, or extra layers unless asked.
 - Every remaining Swift file has a plain English purpose comment. Comment every type, property group, function, and major view section in one or two student-friendly lines.
 - No tests unless asked. Use Xcode BuildProject and perform the runtime checks the user requests.
-- One task at a time: implement, build, report, and wait. Tasks 1 through 10, 10B, and 10C are approved. Task 10D (Range Layout) is authorized; Task 11 is not authorized.
+- One task at a time: implement, build, report, and wait. Task 12 (local login) is explicitly authorized, including simulator account reset and data erasure, commit, and push to main. Task 11 remains unauthorized. Earlier task notes below are historical.
 - Preserve behavior when simplifying code and report exactly what was removed.
 - Read this file and inspect RangeBook/ before starting work. Update the handoff at meaningful milestones.
 - Prefer Xcode tools for project work and Apple DocumentationSearch for framework guidance.
@@ -32,7 +40,7 @@ Last updated: 2026-12-12
 
 ## Project intent
 
-SwiftUI iPhone capstone for one person's firearm inventory and historical records. Class only; no App Store release, backend, login, or network use. Persist locally with SwiftData and use Apple frameworks only.
+SwiftUI iPhone capstone for one person's firearm inventory and historical records. Class only; one local login, with no App Store release, backend, or network use. Persist locally with SwiftData and use Apple frameworks only.
 
 The broader original proposal included parts/cost records, ammunition references, and historical range sessions. The foundation, complete firearm record, and firearm create/read/edit/delete flow are implemented. Any future feature requires a separate user task. Assistant implementation scope excludes handload recipe tooling and firing-solution calculations; inventory, costs, bibliographic references, and historical records remain available. The user approved purchased-ammunition inventory for Task 5; broader future scope remains unconfirmed.
 
@@ -51,7 +59,7 @@ Task 10 applies the approved gunmetal, brass, and olive palette, system typograp
 
 ## Current implementation
 
-MyApp opens a local SwiftData container with CloudKit disabled. Storage-open failure displays an error instead of deleting records or switching to temporary storage. ContentView has Range, Firearms, Summary, and Settings tabs, opening on Range; each has its own NavigationStack. The inventory uses @Query, opens detail with navigationDestination on the existing navigation stack, and presents the shared add/edit form as a sheet. Both swipe and detail deletion require a named confirmation. Summary uses a live firearm query and a local firearm filter to display inventory totals and three recorded-history/cost charts. Settings controls appearance, group unit order, and the low-stock warning, shows About information, and offers sample loading and confirmed erasure of all records.
+MyApp opens a local SwiftData container with CloudKit disabled. Storage-open failure displays an error instead of deleting records or switching to temporary storage. ContentView has Range, Firearms, Summary, and Settings tabs, opening on Range; each has its own NavigationStack. The inventory uses @Query, opens detail with navigationDestination on the existing navigation stack, and presents the shared add/edit form as a sheet. Both swipe and detail deletion require a named confirmation. Summary uses a live firearm query and a local firearm filter to display inventory totals and three recorded-history/cost charts. Settings shows the local username and Sign Out, controls appearance, group unit order, and the low-stock warning, shows About information, and offers sample loading and confirmed erasure of all records. ContentView requires local login before showing the tabs.
 
 Firearm keeps id, name, manufacturer, modelName, notes, and createdAt, and adds kind, caliber, barrelLengthInches, twistRate, sightHeightInches, zeroRangeYards, and roundCount. New properties have defaults so existing records load. New entries require name and caliber; older entries may still have an empty caliber. The observable form view model keeps drafts separate until Save. Detail, edit, and confirmed deletion are implemented. Parts and their costs are implemented through a cascade relationship. Firearm.buildCost is computed from part costs, not stored. Ammo records now store packaging references, purchase prices, and stock counts through a cascade relationship. Ammo.costPerRound and costPer100 are computed from purchase information. Sessions record historical measurements and update firearm round counts and ammunition stock. Firearms with at least two ammo records with sessions can open recorded-history comparison cards and a Swift Charts average-group chart. Settings stores appearance, group unit order, and a low-stock threshold. No firearm purchase price is implemented. Task 10 adds a named light, dark, and high-contrast palette and the simple Theme constants/card modifier.
 
