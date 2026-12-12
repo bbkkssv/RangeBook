@@ -108,8 +108,13 @@ struct RangeCalendarView: View {
     // Derive a repeatable accent from the saved ID so renaming a firearm never changes its color.
     static func color(for firearm: Firearm) -> Color {
         let colors: [Color] = [Theme.brass, Theme.olive, .blue, .purple, .teal, .pink]
-        let value = firearm.id.uuidString.utf8.reduce(0) { ($0 * 31 + Int($1)) % colors.count }
-        return colors[value]
+        // Mix in each character of the saved ID, keeping the number within the palette.
+        // Keep the same multiplier and remainder rule so existing colors do not change.
+        var colorIndex = 0
+        for character in firearm.id.uuidString.utf8 {
+            colorIndex = (colorIndex * 31 + Int(character)) % colors.count
+        }
+        return colors[colorIndex]
     }
 }
 
@@ -129,24 +134,23 @@ private struct RangeCalendarDay: View {
             .sorted { $0.id.uuidString < $1.id.uuidString }
     }
 
-    // Explain dates and visits to VoiceOver without requiring the user to see colored dots.
-    private var spokenLabel: String {
-        let count = sessions.count
-        let names = firearms.map(\.name).joined(separator: ", ")
-        return "\(date.formatted(date: .complete, time: .omitted)), \(count) \(count == 1 ? "session" : "sessions")\(names.isEmpty ? "" : ", " + names)"
-    }
-
     // Keep the day number readable and allow multiple marker rows when many firearms were used.
     var body: some View {
+        // Prepare this day's unique firearms once for its dots, fallback marker, and spoken label.
+        let dayFirearms = firearms
+        let count = sessions.count
+        let names = dayFirearms.map(\.name).joined(separator: ", ")
+        let spokenLabel = "\(date.formatted(date: .complete, time: .omitted)), \(count) \(count == 1 ? "session" : "sessions")\(names.isEmpty ? "" : ", " + names)"
+
         Button(action: select) {
             VStack(spacing: Theme.compact) {
                 Text(date, format: .dateTime.day()).font(.body.monospacedDigit())
                 LazyVGrid(columns: Array(repeating: GridItem(.fixed(Theme.small), spacing: Theme.compact), count: 3), spacing: Theme.compact) {
-                    ForEach(firearms) { firearm in
+                    ForEach(dayFirearms) { firearm in
                         Circle().fill(RangeCalendarView.color(for: firearm))
                             .frame(width: Theme.small, height: Theme.small)
                     }
-                    if !sessions.isEmpty && firearms.isEmpty {
+                    if !sessions.isEmpty && dayFirearms.isEmpty {
                         Circle().fill(Theme.secondaryText).frame(width: Theme.small, height: Theme.small)
                     }
                 }

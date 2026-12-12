@@ -422,3 +422,9 @@ FirearmCaliberTile displays the caliber in inventory rows. Detail and new/edit f
 ## Reference cleanup — December 12, 2026
 
 Cleaned up obsolete feature history in these notes. Source and project configuration required no changes. Firearm records continue to use text and caliber tiles; bundled icons and empty-state illustrations remain.
+
+## Code simplicity review — December 12, 2026
+
+Reviewed the app structure, models, services, view models, forms, and main screens for unnecessary complexity. Summary now counts duplicate ammunition names once before building chart labels instead of scanning the full list for each record. Restoring the last-used ammunition searches by its saved ID directly; the visible picker still sorts alphabetically. Each calendar day prepares its unique firearm list once for its markers and VoiceOver label. Replaced the compact calendar color calculation with a commented loop using the same arithmetic and palette.
+
+Kept existing labels, ordering, colors, calculations, validation, authentication, save/rollback handling, and accessibility layouts. No models, packages, stored preferences, or saved records changed. BuildProject and git diff --check pass. Verification for this pass was a build and source review; no simulator interaction, automated tests, or performance measurements were performed. GitHub was already current at c7c6b5c before this review. These cleanup changes remain local pending a later commit.

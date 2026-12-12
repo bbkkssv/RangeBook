@@ -47,12 +47,17 @@ final class SummaryViewModel {
             if $0.name != $1.name { return $0.name < $1.name }
             return $0.createdAt < $1.createdAt
         }
+        // Count each name once instead of searching the whole list for every chart label.
+        var nameCounts: [String: Int] = [:]
+        for record in ammo {
+            nameCounts[record.name, default: 0] += 1
+        }
         var groups: [SummaryGroupPoint] = []
         var velocities: [SummaryBar] = []
         for (index, record) in ammo.enumerated() {
             let key = String(describing: record.persistentModelID)
             // Number duplicate names so both their chart lines and legend entries stay distinct.
-            let duplicate = ammo.filter { $0.name == record.name }.count > 1
+            let duplicate = nameCounts[record.name, default: 0] > 1
             let label = duplicate ? "\(record.name) (\(index + 1))" : record.name
             for session in record.sessions {
                 if let moa = SessionStats.groupMOA(groupInches: session.groupSizeInches,

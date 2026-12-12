@@ -102,7 +102,8 @@ final class SessionFormViewModel {
         guard let data = Data(base64Encoded: ammoID),
             let id = try? JSONDecoder().decode(PersistentIdentifier.self, from: data)
         else { return }
-        selectedAmmo = availableAmmo.first { $0.persistentModelID == id }
+        // Look up the saved ID directly; only the visible picker needs an alphabetically sorted list.
+        selectedAmmo = selectedFirearm?.ammo.first { $0.persistentModelID == id }
     }
 
     // DatePicker always supplies a date; reject dates later than the current time.
