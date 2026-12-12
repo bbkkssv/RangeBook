@@ -150,7 +150,7 @@ struct SettingsView: View {
                 LabeledContent("App", value: "Range Book")
                 LabeledContent("Version", value: version)
                 Text("All data stays on this phone.")
-                Text("One local account. No online services.").foregroundStyle(Theme.secondaryText)
+                Text("Local accounts have separate records. No online services.").foregroundStyle(Theme.secondaryText)
             }
             .listRowBackground(Theme.surface)
             .listRowInsets(Theme.rowInsets)
@@ -179,7 +179,7 @@ struct SettingsView: View {
         .sheet(isPresented: $isConfirmingErase) {
             DeleteConfirmationView(
                 title: "Erase All Data?",
-                message: "This deletes every firearm, part, ammo record, and range session. This cannot be undone.",
+                message: "This deletes every firearm, part, ammo record, and range session for \(auth.savedUsername). Other accounts are not affected. This cannot be undone.",
                 buttonTitle: "Erase All Data",
                 isPresented: $isConfirmingErase,
                 delete: { eraseAllData() },

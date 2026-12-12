@@ -20,7 +20,7 @@ struct ContentView: View {
     // Keep login and the four normal destinations inside the same themed root.
     var body: some View {
         Group {
-            if auth.isSignedIn {
+            if auth.isSignedIn, let container = auth.container {
                 // Keep each main area available through the existing tab bar.
                 TabView(selection: $selectedTab) {
                     Tab("Range", systemImage: "target", value: "Range") {
@@ -48,6 +48,9 @@ struct ContentView: View {
                         }
                     }
                 }
+                // Recreate queries and navigation destinations with this account's database.
+                .modelContainer(container)
+                .id(auth.activeAccount?.id)
             } else {
                 LoginView()
             }
@@ -69,9 +72,8 @@ struct ContentView: View {
     }
 }
 
-// Supply account state and temporary inventory storage so the preview can render.
+// Preview the login gate without reading or changing any saved accounts.
 #Preview {
     ContentView()
-        .environment(AuthViewModel())
-        .modelContainer(for: [Firearm.self, Part.self, Ammo.self, RangeSession.self], inMemory: true)
+        .environment(AuthViewModel(isPreview: true))
 }

@@ -1,22 +1,12 @@
-// Starts Range Book and opens its local SwiftData storage.
+// Starts Range Book with shared local account state.
 
-import SwiftData
 import SwiftUI
 
-// Sets up storage once and supplies it to the app's screens.
+// Creates shared login state and applies the app-wide tab appearance.
 @main
 struct MyApp: App {
     // Create one account state for the lifetime of the app and share it with all screens.
     @State private var auth = AuthViewModel()
-
-    // Keep either the opened container or its error so startup can show the right screen.
-    private let containerResult: Result<ModelContainer, Error> = Result {
-        // Explicitly disable cloud sync; all records stay on this device.
-        let configuration = ModelConfiguration(cloudKitDatabase: .none)
-        // Register all four record types so their relationship is saved in the same local store.
-        return try ModelContainer(
-            for: Firearm.self, Part.self, Ammo.self, RangeSession.self, configurations: configuration)
-    }
 
     // Give system tab labels the same opaque, contrast-checked palette.
     init() {
@@ -36,25 +26,12 @@ struct MyApp: App {
         UITabBar.appearance().scrollEdgeAppearance = tabs
     }
 
-    // Show the app when storage opens, or a helpful message if it cannot open.
+    // Let account state supply the correct database after login.
     var body: some Scene {
-        // Create the app's window and share the same storage with its views.
+        // Share one account state; the login screen does not need an inventory database.
         WindowGroup {
-            switch containerResult {
-            case .success(let container):
-                ContentView()
-                    .modelContainer(container)
-                    .environment(auth)
-            case .failure:
-                ContentUnavailableView(
-                    "Could Not Open Records",
-                    systemImage: "externaldrive.badge.exclamationmark",
-                    description: Text(
-                        "Close and reopen Range Book to try again. Your saved records have not been removed.")
-                )
-                .foregroundStyle(Theme.text)
-                .background(Theme.background)
-            }
+            ContentView()
+                .environment(auth)
         }
     }
 }

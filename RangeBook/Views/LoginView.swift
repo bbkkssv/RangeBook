@@ -1,16 +1,15 @@
 // Shows account creation or login before allowing access to the local inventory.
 
-import SwiftData
 import SwiftUI
 
 // Uses one form for both account states and confirms the destructive reset.
 struct LoginView: View {
-    // Share account state and the existing data context with the rest of the app.
+    // Share account state without opening any inventory database on the login screen.
     @Environment(AuthViewModel.self) private var auth
-    @Environment(\.modelContext) private var modelContext
 
-    // Track only keyboard focus and whether the reset confirmation is open.
+    // Capture the exact account named by the reset dialog so later typing cannot change its target.
     @State private var isConfirmingReset = false
+    @State private var accountToReset: LocalAccount?
     @FocusState private var focusedField: Field?
 
     // Identify each text field so submitting or opening the dialog can dismiss the keyboard.
@@ -27,9 +26,9 @@ struct LoginView: View {
                 // Explain whether this phone needs a new account or an existing login.
                 Section {
                     Text("Range Book").font(.largeTitle.bold())
-                    Text(auth.hasAccount
-                        ? "Log in to open your range book."
-                        : "Create an account for this phone.")
+                    Text(auth.isCreatingAccount
+                        ? "Create an account with its own range book on this phone."
+                        : "Log in to open your range book.")
                         .foregroundStyle(Theme.secondaryText)
                 }
                 .listRowBackground(Theme.surface)
@@ -47,11 +46,11 @@ struct LoginView: View {
                     VStack(alignment: .leading, spacing: Theme.compact) {
                         Text("Password")
                         SecureField("Password", text: $auth.password)
-                            .textContentType(auth.hasAccount ? .password : .newPassword)
+                            .textContentType(auth.isCreatingAccount ? .newPassword : .password)
                             .focused($focusedField, equals: .password)
                             .frame(minHeight: Theme.minimumTap)
                     }
-                    if !auth.hasAccount {
+                    if auth.isCreatingAccount {
                         VStack(alignment: .leading, spacing: Theme.compact) {
                             Text("Confirm Password")
                             SecureField("Confirm Password", text: $auth.confirmPassword)
@@ -73,7 +72,7 @@ struct LoginView: View {
                 // The button and keyboard Return key use the same validation and submit action.
                 Section {
                     Button(action: submit) {
-                        Text(auth.hasAccount ? "Log In" : "Create Account")
+                        Text(auth.isCreatingAccount ? "Create Account" : "Log In")
                             .font(.headline)
                             .foregroundStyle(Theme.background)
                             .frame(maxWidth: .infinity, minHeight: Theme.minimumTap)
@@ -81,10 +80,17 @@ struct LoginView: View {
                             .background(Theme.brass, in: RoundedRectangle(cornerRadius: Theme.cornerRadius))
                     }
                     .buttonStyle(.plain)
-                    if auth.hasAccount {
+                    // Both forms stay available, including after signing out of an existing account.
+                    Button(auth.isCreatingAccount ? "Already have an account? Log In" : "Create Account") {
+                        focusedField = nil
+                        auth.showCreateAccount(!auth.isCreatingAccount)
+                    }
+                    .frame(minHeight: Theme.minimumTap)
+                    if !auth.isCreatingAccount {
                         Button("Forgot password?") {
                             focusedField = nil
-                            isConfirmingReset = true
+                            accountToReset = auth.accountForReset()
+                            isConfirmingReset = accountToReset != nil
                         }
                         .font(.footnote)
                         .frame(minHeight: Theme.minimumTap)
@@ -102,16 +108,19 @@ struct LoginView: View {
             .autocorrectionDisabled()
             .submitLabel(.go)
             .onSubmit { submit() }
-            .navigationTitle(auth.hasAccount ? "Log In" : "Create Account")
+            .navigationTitle(auth.isCreatingAccount ? "Create Account" : "Log In")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(Theme.background, for: .navigationBar)
             .toolbarBackgroundVisibility(.visible, for: .navigationBar)
-            // Reset is available only after an explicit warning about losing every saved record.
+            // Name the affected account and make clear that other accounts keep their records.
             .confirmationDialog("Reset Account?", isPresented: $isConfirmingReset, titleVisibility: .visible) {
-                Button("Erase Account and All Data", role: .destructive) { eraseAndReset() }
+                Button("Erase This Account and Its Data", role: .destructive) {
+                    if let accountToReset { auth.resetAccount(accountToReset) }
+                    accountToReset = nil
+                }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("The only way to reset your password is to erase this account and all Range Book data, including every firearm, part, ammo record, and range session. This cannot be undone.")
+                Text("Resetting \(accountToReset?.username ?? "") erases that account and all of its firearms, parts, ammo records, and range sessions. Other accounts are not affected. This cannot be undone.")
             }
         }
     }
@@ -119,24 +128,10 @@ struct LoginView: View {
     // End editing and submit the appropriate form; the view model clears password drafts.
     private func submit() {
         focusedField = nil
-        if auth.hasAccount {
-            auth.logIn()
-        } else {
+        if auth.isCreatingAccount {
             auth.createAccount()
+        } else {
+            auth.logIn()
         }
-    }
-
-    // Erase records first so a storage failure cannot expose old data to a replacement account.
-    private func eraseAndReset() {
-        auth.password = ""
-        auth.confirmPassword = ""
-        do {
-            try SampleData.eraseAll(in: modelContext)
-        } catch {
-            modelContext.rollback()
-            auth.errorMessage = "Could not erase the records. The account was kept. Please try again."
-            return
-        }
-        auth.resetAccount()
     }
 }

@@ -1,5 +1,17 @@
 # Range Book — session handoff
 
+## Multiple local accounts — December 12, 2026
+
+Expanded the class login to support multiple accounts on one device. Login always offers Create Account, and creation offers Log In. Usernames must be unique after trimming and ignoring capitalization. Existing password validation, random salts, SHA256 hashing, password-draft clearing, and Keychain protection remain.
+
+LocalAccount is a small Codable value, not a fifth SwiftData model. UserDefaults stores the account list under localAccounts and the current ID under activeAccountID, retaining accountUsername/isSignedIn for the active session. Each new UUID identifies a separate Keychain item and an Accounts/<UUID>.store database. The original account is registered once with usesOriginalStore, preserving its original default database and accountCredentials Keychain item without copying inventory or changing its password. ContentView attaches only the signed-in account's container to the tabs and recreates their state when the account changes. Previews do not read or modify saved accounts.
+
+Forgot password requires the account's username, captures that account for the named confirmation, calls SampleData.eraseAll(in:) on only its database, and then removes only its credentials and metadata. Settings' erase action also applies only to the signed-in account. Reset leaves an empty database file behind; a recreated username gets a new UUID and starts empty. Existing appearance, units, calendar preference, and form defaults remain device-wide to keep the class project simple. The four SwiftData models are unchanged. No packages, network services, or automated tests were added.
+
+BuildProject and git diff --check HEAD pass. Simulator checks confirmed Create Account remains available after sign-out, trimmed/case-insensitive duplicate Admin rejection, keyboard Return creation, empty inventories for new accounts, separate records across two temporary accounts, incorrect-password feedback, case-insensitive successful login, and signed-in persistence across a fresh-process relaunch. Blank/unknown reset usernames show an error; the confirmation names the target account and supports cancellation. Resetting the first temporary account preserved a distinctive record in the second. Both temporary accounts were then reset and removed; their four model tables are empty.
+
+The original Admin account remains registered with its original database and credentials. Read-only before/after fingerprints exactly match for all its records: 3 firearms, 4 ammo records, 6 sessions, and 10 parts. Admin was already signed out and its password was not requested or changed, so a fresh Admin login was not performed. Large accessibility text checks passed for login and account creation with scrolling and wrapping. Restored normal text size and the original Light appearance. The device session is closed, and the app is left at Log In with only Admin registered. Changes are local; this expansion has not been committed or pushed.
+
 ## Task 12 — Local login (December 12, 2026)
 
 Added KeychainHelper, AuthViewModel, and LoginView. One on-device account gates the existing tabs. Username requires at least three trimmed characters; passwords require eight characters and matching confirmation. Login compares usernames without case sensitivity, uses the requested incorrect-credentials message, and clears both password drafts after every attempt. Only the username and signed-in flag use UserDefaults, under accountUsername and isSignedIn. A cryptographically random 32-byte salt and CryptoKit SHA256 hash share one generic-password Keychain item under service RangeBook, accessible only while this device is unlocked. Plain passwords are never persisted.
@@ -26,7 +38,7 @@ Last updated: 2026-12-12
 
 - Reply format: use plain, copy-and-paste-ready paragraphs. Do not use breakout sections, headings, or bullet lists in replies. The user specifically means progress messages and tool cards interrupt copying the conversation: minimize unnecessary tool calls and keep the final report self-contained. Required tool cards are controlled by Xcode.
 
-- Task 12 adds one on-device account for class: username and signed-in flag in UserDefaults, random salt and SHA256 hash in Keychain. No plaintext password, online account, or network service. This supersedes the earlier no-login rule.
+- The user expanded Task 12 to multiple on-device accounts with separate inventory databases. Account metadata and signed-in state use UserDefaults; random salts and SHA256 hashes stay in Keychain. No plaintext password, online account, or network service.
 - iPhone only. Supported platforms are iOS device and iOS simulator; device family is iPhone. macOS and visionOS were removed from supported platforms.
 - Keep the current iOS deployment target: 27.2. The earlier iOS 17 requirement is dropped. Keep the current SwiftUI Tab API.
 - Use plain SwiftUI and SwiftData, as taught in an iOS course. No third-party packages, custom protocols, generics, dependency injection, or extra layers unless asked.
@@ -40,7 +52,7 @@ Last updated: 2026-12-12
 
 ## Project intent
 
-SwiftUI iPhone capstone for one person's firearm inventory and historical records. Class only; one local login, with no App Store release, backend, or network use. Persist locally with SwiftData and use Apple frameworks only.
+SwiftUI iPhone capstone for local firearm inventory and historical records. Class only; multiple local logins with separate records, no App Store release, backend, or network use. Persist locally with SwiftData and use Apple frameworks only.
 
 The broader original proposal included parts/cost records, ammunition references, and historical range sessions. The foundation, complete firearm record, and firearm create/read/edit/delete flow are implemented. Any future feature requires a separate user task. Assistant implementation scope excludes handload recipe tooling and firing-solution calculations; inventory, costs, bibliographic references, and historical records remain available. The user approved purchased-ammunition inventory for Task 5; broader future scope remains unconfirmed.
 

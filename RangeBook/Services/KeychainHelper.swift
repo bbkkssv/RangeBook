@@ -3,7 +3,7 @@
 import Foundation
 import Security
 
-// Groups the three Keychain operations used by the local account.
+// Groups the three Keychain operations used by local accounts.
 enum KeychainHelper {
     // Use one service name so these items belong to Range Book.
     private static let service = "RangeBook"
