@@ -48,19 +48,6 @@ struct FirearmDetailView: View {
         if firearm.modelContext != nil {
             // Keep the saved details scrollable, with optional blank values omitted.
             List {
-                // Show the saved photo above the details without cropping away its contents.
-                if let data = firearm.photoData, let image = UIImage(data: data) {
-                    Section {
-                        // Apply the card directly; this section contains just one view.
-                        Image(uiImage: image).resizable().scaledToFit()
-                            .frame(maxWidth: .infinity, maxHeight: 320)
-                            .clipShape(RoundedRectangle(cornerRadius: Theme.cornerRadius))
-                            .accessibilityLabel("Photo of \(firearm.name)")
-                            .modifier(Theme.CardStyle())
-                    }
-                    .listRowBackground(Theme.background)
-                    .listRowInsets(EdgeInsets())
-                }
                 // Show the identifying details without empty rows for older records.
                 Section {
                     // Keep this detail section together in the shared Surface card.

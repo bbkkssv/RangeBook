@@ -8,8 +8,6 @@ import SwiftUI
 struct SummaryView: View {
     // Query storage directly and keep the filter local to this tab.
     @Query(sort: \Firearm.name) private var firearms: [Firearm]
-    // Let total cards use the full width at accessibility text sizes.
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var viewModel = SummaryViewModel()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -34,11 +32,8 @@ struct SummaryView: View {
                 .frame(minHeight: Theme.minimumTap)
                 .contentShape(Rectangle())
 
-                // Let small total cards wrap to two columns on a narrow iPhone.
-                LazyVGrid(
-                    columns: dynamicTypeSize.isAccessibilitySize
-                        ? [GridItem(.flexible())] : [GridItem(.adaptive(minimum: 145))], spacing: Theme.medium
-                ) {
+                // Give all three totals equal-width rows above the charts.
+                VStack(spacing: Theme.small) {
                     SummaryStatCard(title: "Total rounds fired", symbol: "list.bullet.clipboard", value: "\(summary.roundsFired.formatted()) rounds")
                     SummaryStatCard(
                         title: "Total build cost", symbol: "dollarsign.circle", value: summary.buildCost.formatted(.currency(code: "USD")))
@@ -85,12 +80,19 @@ private struct SummaryStatCard: View {
 
     // Keep the label above its total so cards remain readable at narrow widths.
     var body: some View {
-        // Align both pieces of text at the start of the card.
-        VStack(alignment: .leading, spacing: Theme.small) {
-            Image(systemName: symbol).font(.subheadline)
-                .foregroundStyle(Theme.secondaryText).accessibilityHidden(true)
-            Text(title).font(.caption).foregroundStyle(Theme.secondaryText)
-            Text(value).font(Theme.statNumber)
+        // Keep the icon beside a wrapping label and value, even at large text sizes.
+        HStack(alignment: .top, spacing: Theme.medium) {
+            Image(systemName: symbol)
+                .font(.title3)
+                .foregroundStyle(Theme.olive)
+                .frame(width: Theme.large)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Theme.compact) {
+                Text(title).font(.subheadline).foregroundStyle(Theme.secondaryText)
+                Text(value).font(.title2.bold()).monospacedDigit()
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .modifier(Theme.CardStyle())

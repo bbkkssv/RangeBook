@@ -1,10 +1,6 @@
 // Keeps add and edit drafts, validates them, and saves a new or existing firearm.
 
 import Foundation
-import PhotosUI
-import SwiftUI
-import ImageIO
-import UIKit
 import Observation
 import SwiftData
 
@@ -26,11 +22,6 @@ final class FirearmFormViewModel {
     var sightHeightText = ""
     var zeroRangeText = ""
 
-    // Keep photo edits in the draft so Cancel preserves the saved image.
-    var photoData: Data?
-    var isLoadingPhoto = false
-    var photoError: String?
-
     // Hold a save failure message so the form can explain what went wrong.
     var saveError: String?
 
@@ -47,10 +38,6 @@ final class FirearmFormViewModel {
         manufacturer = firearm.manufacturer
         modelName = firearm.modelName
         notes = firearm.notes
-        // Treat empty or unreadable legacy image data as no photo, matching the list and header.
-        if let data = firearm.photoData, UIImage(data: data) != nil {
-            photoData = data
-        }
         barrelLengthText = firearm.barrelLengthInches.map { String($0) } ?? ""
         twistRate = firearm.twistRate
         sightHeightText = firearm.sightHeightInches.map { String($0) } ?? ""
@@ -91,7 +78,7 @@ final class FirearmFormViewModel {
 
     // Enable Save only when all fields pass and the kind is one of the two choices.
     var isValid: Bool {
-        !isLoadingPhoto && nameError == nil && caliberError == nil
+        nameError == nil && caliberError == nil
             && barrelLengthError == nil && sightHeightError == nil && zeroRangeError == nil
             && (kind == "Rifle" || kind == "Pistol")
     }
@@ -112,38 +99,6 @@ final class FirearmFormViewModel {
         return nil
     }
 
-    // Read the selected image, correct its orientation, and keep a JPEG at most 1024 pixels long.
-    func loadPhoto(_ item: PhotosPickerItem) async {
-        isLoadingPhoto = true
-        photoError = nil
-        defer { isLoadingPhoto = false }
-        do {
-            guard let data = try await item.loadTransferable(type: Data.self) else {
-                photoError = "This photo could not be opened. Try another image."
-                return
-            }
-            try Task.checkCancellation()
-            // Decode directly at the smaller size instead of expanding a full-resolution photo.
-            let options: [CFString: Any] = [
-                kCGImageSourceCreateThumbnailFromImageAlways: true,
-                kCGImageSourceCreateThumbnailWithTransform: true,
-                kCGImageSourceThumbnailMaxPixelSize: 1024
-            ]
-            guard let source = CGImageSourceCreateWithData(data as CFData, nil),
-                  let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary),
-                  let jpeg = UIImage(cgImage: image).jpegData(compressionQuality: 0.8) else {
-                photoError = "This photo could not be converted. Try another image."
-                return
-            }
-            try Task.checkCancellation()
-            photoData = jpeg
-        } catch is CancellationError {
-            // Closing the sheet should discard unfinished work without an error message.
-        } catch {
-            photoError = "Could not load the photo. Please try again."
-        }
-    }
-
     // Save validated drafts through the view's context and report whether the form can close.
     func save(in context: ModelContext) -> Bool {
         guard isValid else { return false }
@@ -155,7 +110,6 @@ final class FirearmFormViewModel {
         firearm.manufacturer = manufacturer.trimmingCharacters(in: .whitespacesAndNewlines)
         firearm.modelName = modelName.trimmingCharacters(in: .whitespacesAndNewlines)
         firearm.notes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
-        firearm.photoData = photoData
 
         // Convert the valid number drafts only when copying them into the saved record.
         firearm.kind = kind

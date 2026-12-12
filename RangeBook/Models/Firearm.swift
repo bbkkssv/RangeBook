@@ -24,8 +24,6 @@ final class Firearm {
 
     // Track the total rounds recorded through saved sessions.
     var roundCount: Int = 0
-    // Let SwiftData keep larger JPEG data outside the main database file.
-    @Attribute(.externalStorage) var photoData: Data? = nil
 
     // Start older firearms with no parts and remove owned parts when this firearm is deleted.
     @Relationship(deleteRule: .cascade, inverse: \Part.firearm)

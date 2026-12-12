@@ -1,6 +1,5 @@
 // Shows the fields, validation messages, and actions for adding or editing a firearm.
 
-import PhotosUI
 import SwiftData
 import SwiftUI
 
@@ -16,9 +15,6 @@ struct FirearmFormView: View {
     // Keep the draft alive while SwiftUI updates the form on screen.
     @State private var viewModel: FirearmFormViewModel
 
-    // The system picker supplies one image without granting access to the whole library.
-    @State private var selectedPhoto: PhotosPickerItem?
-
     // Start with blank drafts for adding, or copy the selected firearm's values for editing.
     init(firearm: Firearm? = nil) {
         _viewModel = State(initialValue: FirearmFormViewModel(firearm: firearm))
@@ -28,33 +24,6 @@ struct FirearmFormView: View {
     var body: some View {
         // Group the inputs into scrollable sections so every field is reachable.
         Form {
-            // Preview the draft image and keep photo actions above the identifying fields.
-            Section("Photo") {
-                if let data = viewModel.photoData, let image = UIImage(data: data) {
-                    Image(uiImage: image).resizable().scaledToFit()
-                        .frame(maxHeight: 220).accessibilityLabel("Selected firearm photo")
-                }
-                PhotosPicker(
-                    viewModel.photoData == nil ? "Add Photo" : "Change Photo",
-                    selection: $selectedPhoto, matching: .images
-                )
-                .disabled(viewModel.isLoadingPhoto)
-                if viewModel.photoData != nil {
-                    Button("Remove Photo", role: .destructive) {
-                        selectedPhoto = nil
-                        viewModel.photoData = nil
-                        viewModel.photoError = nil
-                    }
-                    .foregroundStyle(Theme.error)
-                    .disabled(viewModel.isLoadingPhoto)
-                }
-                if viewModel.isLoadingPhoto { ProgressView("Preparing photo…") }
-                if let error = viewModel.photoError {
-                    Text(error).font(.caption).foregroundStyle(Theme.error)
-                }
-            }
-            .listRowBackground(Theme.surface)
-            .listRowInsets(Theme.rowInsets)
             // Collect the required name and caliber along with the identifying details.
             Section("Basics") {
                 LabeledTextField(title: "Name (required)", text: $viewModel.name)
@@ -136,10 +105,6 @@ struct FirearmFormView: View {
                 .listRowBackground(Theme.surface)
                 .listRowInsets(Theme.rowInsets)
             }
-        }
-        // Cancel pending image loading automatically when the sheet closes or selection changes.
-        .task(id: selectedPhoto) {
-            if let selectedPhoto { await viewModel.loadPhoto(selectedPhoto) }
         }
         .scrollContentBackground(.hidden)
         .background(Theme.background)

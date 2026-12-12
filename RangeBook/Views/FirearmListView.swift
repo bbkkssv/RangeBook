@@ -26,11 +26,11 @@ struct FirearmListView: View {
         List {
             ForEach(firearms) { firearm in
                 NavigationLink(value: firearm) {
-                    // Keep the photo beside the existing identifying text.
+                    // Keep the caliber tile beside the existing identifying text.
                     (dynamicTypeSize.isAccessibilitySize
                         ? AnyLayout(VStackLayout(alignment: .leading, spacing: Theme.small))
                         : AnyLayout(HStackLayout(alignment: .top, spacing: Theme.medium))) {
-                            FirearmThumbnail(photoData: firearm.photoData, caliber: firearm.caliber)
+                            FirearmCaliberTile(caliber: firearm.caliber)
                             // Put the identifying details together so each link is a single row.
                             VStack(alignment: .leading, spacing: Theme.compact) {
                                 Text(firearm.name)

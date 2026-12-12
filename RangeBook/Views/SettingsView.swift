@@ -19,6 +19,16 @@ struct SettingsView: View {
     @AppStorage("groupDisplay") private var groupDisplay = "MOA"
     @AppStorage("lowStockThreshold") private var lowStockThreshold = 20
 
+    // Keep incomplete typing separate from the saved threshold and control keyboard dismissal.
+    @State private var lowStockText = ""
+    @FocusState private var isLowStockFocused: Bool
+
+    // Accept the same whole-number range as the former stepper.
+    private var typedLowStockThreshold: Int? {
+        guard let value = Int(lowStockText), (0...100_000).contains(value) else { return nil }
+        return value
+    }
+
     // Read the installed app version rather than keeping a second hard-coded version.
     private var version: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Unknown"
@@ -90,16 +100,19 @@ struct SettingsView: View {
             .listRowInsets(Theme.rowInsets)
             // A stock count at or below this threshold gets the same badge everywhere.
             Section("Low Stock Warning") {
-                // Keep the stock label above the native stepper so both remain readable.
-                VStack(alignment: .leading, spacing: Theme.small) {
-                    Text("Low stock: \(lowStockThreshold) rounds")
-                    Stepper("Low stock: \(lowStockThreshold) rounds", value: $lowStockThreshold, in: 0...100_000)
-                        .labelsHidden()
-                        // Let the system size this control without stretching its text or symbols.
-                        .controlSize(.large)
-                        .frame(minHeight: Theme.minimumTap)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
+                // Save valid numbers as they are typed without treating a blank field as zero.
+                LabeledNumberField(
+                    title: "Threshold (rounds)",
+                    error: typedLowStockThreshold == nil
+                        ? "Enter a whole number from 0 to 100,000. The saved threshold is unchanged."
+                        : nil,
+                    text: $lowStockText, placeholder: "Required", keyboardType: .numberPad)
+                    .focused($isLowStockFocused)
+                    .onChange(of: lowStockText) {
+                        if let value = typedLowStockThreshold { lowStockThreshold = value }
+                    }
+                Text("Warn when stock is at or below this number. Valid changes save automatically.")
+                    .font(.caption).foregroundStyle(Theme.secondaryText)
             }
             .listRowBackground(Theme.surface)
             .listRowInsets(Theme.rowInsets)
@@ -138,6 +151,16 @@ struct SettingsView: View {
         .environment(\.defaultMinListRowHeight, Theme.minimumTap)
         .toolbarBackground(Theme.background, for: .navigationBar)
         .toolbarBackgroundVisibility(.visible, for: .navigationBar)
+        // Restore the saved preference when opening Settings and offer a number-pad Done button.
+        .onAppear { lowStockText = String(lowStockThreshold) }
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                if isLowStockFocused {
+                    Spacer()
+                    Button("Done") { isLowStockFocused = false }
+                }
+            }
+        }
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
         // Require confirmation before removing all firearms and their related records.

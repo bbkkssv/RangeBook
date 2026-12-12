@@ -1,4 +1,4 @@
-// Makes logging a session the first action and shows history across the whole inventory.
+// Makes logging a session the first action and browses inventory history by calendar or list.
 
 import SwiftData
 import SwiftUI
@@ -20,6 +20,10 @@ struct RangeView: View {
     @State private var isConfirmingDelete = false
     @State private var deleteError: String?
     @State private var today = Date()
+
+    // Remember the browsing style without changing any saved session records.
+    @AppStorage("rangeHistoryStyle") private var historyStyle = "Calendar"
+    @State private var selectedDay = Calendar.current.startOfDay(for: Date())
 
     // A new session needs ammunition that belongs to an existing firearm.
     private var canLog: Bool {
@@ -52,6 +56,9 @@ struct RangeView: View {
     var body: some View {
         // Group by local calendar day while retaining the query's newest-first row order.
         let days = Dictionary(grouping: sessions) { Calendar.current.startOfDay(for: $0.date) }
+        let visibleDays = historyStyle == "Calendar"
+            ? [Calendar.current.startOfDay(for: selectedDay)]
+            : days.keys.sorted(by: >)
         // Range has its own history so switching tabs does not disturb other navigation.
         NavigationStack {
             // Allow all session rows and empty-state actions to scroll at larger text sizes.
@@ -83,6 +90,21 @@ struct RangeView: View {
                 .listRowSeparator(.hidden)
                 .listRowInsets(Theme.rowInsets)
 
+                // Keep both browsing styles available without duplicating session actions.
+                Section {
+                    Picker("History view", selection: $historyStyle) {
+                        Text("Calendar").tag("Calendar")
+                        Text("List").tag("List")
+                    }
+                    .pickerStyle(.segmented)
+                    .controlSize(.large)
+                    if historyStyle == "Calendar" {
+                        RangeCalendarView(sessions: sessions, selectedDay: $selectedDay)
+                    }
+                }
+                .listRowBackground(Theme.surface)
+                .listRowInsets(Theme.rowInsets)
+
                 // Explain setup or missing history instead of leaving a blank list.
                 if !canLog || sessions.isEmpty {
                     Section("Recent Sessions") {
@@ -108,8 +130,12 @@ struct RangeView: View {
                     .listRowInsets(Theme.rowInsets)
                 }
                 // Put the date in one section header instead of repeating it in every row.
-                ForEach(days.keys.sorted(by: >), id: \.self) { day in
+                ForEach(visibleDays, id: \.self) { day in
                     Section {
+                        if historyStyle == "Calendar" && days[day] == nil && !sessions.isEmpty {
+                            Text("No sessions on this day. Choose a marked day to see its sessions.")
+                                .foregroundStyle(Theme.secondaryText)
+                        }
                         ForEach(days[day] ?? []) { session in
                             NavigationLink(value: session) {
                                 RangeSessionRow(session: session)
