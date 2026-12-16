@@ -44,6 +44,16 @@ final class FirearmFormViewModel {
         zeroRangeText = firearm.zeroRangeYards.map { String($0) } ?? ""
     }
 
+    // Copy only the six catalog specifications, preserving all personal draft fields and record identity.
+    func apply(_ preset: FirearmPreset) {
+        manufacturer = preset.manufacturer
+        modelName = preset.modelName
+        kind = preset.kind
+        caliber = preset.caliber
+        barrelLengthText = preset.barrelLengthText
+        twistRate = preset.twistRate ?? ""
+    }
+
     // Let the shared form choose its title without exposing the original record.
     var isEditing: Bool {
         existingFirearm != nil

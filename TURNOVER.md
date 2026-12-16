@@ -1,5 +1,13 @@
 # Range Book — session handoff
 
+## Task 13 — Firearm preset picker (December 15, 2026)
+
+Fetched origin and fast-forwarded main to origin/firearm-presets. The bundled 48-entry JSON and catalog documentation are unchanged. Added plain Codable FirearmPreset and FirearmPresetCatalog values, plus FirearmPresetStore, which loads and sorts the bundled catalog once. Missing, undecodable, or unsupported-schema catalogs return an empty list and hide the optional preset section; manual entry remains available.
+
+Add Firearm now offers Start from a Preset with the required unverified-specs warning. Its sheet searches presets and groups them by manufacturer, with display name, caliber, and barrel length in wrapping rows. Selection applies only manufacturer, modelName, kind, caliber, barrelLengthText, and twistRate, then closes the chooser. Whole barrel lengths omit .0; decimal lengths remain intact; null twist becomes empty. Name, notes, sight height, zero range, and record identity are untouched. Edit Firearm has no preset section. Existing save logic still gives each new firearm its own UUID. No SwiftData models, packages, network code, or tests were added or changed.
+
+BuildProject and git diff --check passed. Simulator checks passed for searching and canceling the chooser, applying and replacing presets, clearing a null twist rate, preserving decimal barrel lengths and displaying whole lengths without .0, keeping the initial name blank, and retaining personal fields across selections. Saved and reopened a temporary firearm, confirmed Edit has no preset section, then deleted only that temporary record. Existing account data and the original three firearms were preserved. Largest Dynamic Type was also checked: the preset section, warning, grouped rows, search, and selection stayed readable and usable. Restored the original text size and closed the simulator interaction session. Largest Dynamic Type was also checked: the preset section, warning, grouped rows, search, and selection stayed readable and usable. Restored the original text size and closed the simulator interaction session. No automated tests were added. Earlier firearm-chooser and quick-ammo changes remain separate local work.
+
 ## Multiple local accounts — December 12, 2026
 
 Expanded the class login to support multiple accounts on one device. Login always offers Create Account, and creation offers Log In. Usernames must be unique after trimming and ignoring capitalization. Existing password validation, random salts, SHA256 hashing, password-draft clearing, and Keychain protection remain.

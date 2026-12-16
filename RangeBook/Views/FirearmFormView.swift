@@ -15,6 +15,9 @@ struct FirearmFormView: View {
     // Keep the draft alive while SwiftUI updates the form on screen.
     @State private var viewModel: FirearmFormViewModel
 
+    // Open the optional catalog without changing the draft until a row is selected.
+    @State private var isShowingPresets = false
+
     // Start with blank drafts for adding, or copy the selected firearm's values for editing.
     init(firearm: Firearm? = nil) {
         _viewModel = State(initialValue: FirearmFormViewModel(firearm: firearm))
@@ -24,6 +27,19 @@ struct FirearmFormView: View {
     var body: some View {
         // Group the inputs into scrollable sections so every field is reachable.
         Form {
+            // Offer templates only for new firearms and only when the bundled catalog is available.
+            if !viewModel.isEditing && !FirearmPresetStore.presets.isEmpty {
+                Section("Start from a Preset") {
+                    Button("Choose a Preset") { isShowingPresets = true }
+                        .frame(minHeight: Theme.minimumTap)
+                    Text("Preset specs are unverified. Check them against your firearm.")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .listRowBackground(Theme.surface)
+                .listRowInsets(Theme.rowInsets)
+            }
             // Collect the required name and caliber along with the identifying details.
             Section("Basics") {
                 LabeledTextField(title: "Name (required)", text: $viewModel.name)
@@ -116,6 +132,12 @@ struct FirearmFormView: View {
         .toolbarBackgroundVisibility(.visible, for: .navigationBar)
         .navigationTitle(viewModel.isEditing ? "Edit Firearm" : "New Firearm")
         .navigationBarTitleDisplayMode(.inline)
+        // Selecting a preset closes only the chooser; the user still reviews and saves the firearm.
+        .sheet(isPresented: $isShowingPresets) {
+            FirearmPresetPickerView(presets: FirearmPresetStore.presets) { preset in
+                viewModel.apply(preset)
+            }
+        }
         // Let the user discard the draft or save it after every validation check passes.
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
