@@ -28,6 +28,24 @@ enum Theme {
     static let statNumber = Font.title2.bold().monospacedDigit()
     static let rowInsets = EdgeInsets(top: small, leading: medium, bottom: small, trailing: medium)
 
+    // Make editable text visibly different from labels and saved values throughout the app.
+    struct EntryFieldStyle: ViewModifier {
+        // Keep the whole input comfortably sized, with a visible boundary in either appearance.
+        func body(content: Content) -> some View {
+            content
+                .textFieldStyle(.plain)
+                .padding(.horizontal, Theme.small)
+                .padding(.vertical, Theme.small)
+                .frame(maxWidth: .infinity, minHeight: Theme.minimumTap, alignment: .leading)
+                .background(Theme.background, in: RoundedRectangle(cornerRadius: Theme.small))
+                .overlay {
+                    RoundedRectangle(cornerRadius: Theme.small)
+                        .strokeBorder(Theme.secondaryText, lineWidth: 1)
+                        .allowsHitTesting(false)
+                }
+        }
+    }
+
     // Give ordinary content and detail-section rows the same padded Surface card.
     struct CardStyle: ViewModifier {
         // Add flexible width and shared padding without imposing a fixed text height.

@@ -16,10 +16,10 @@ struct LabeledTextField: View {
         // Let both the label and entry grow with the user's text size.
         VStack(alignment: .leading, spacing: Theme.compact) {
             Text(title).font(.subheadline)
-            TextField("", text: $text, axis: .vertical)
+            TextField(title, text: $text, prompt: Text("Tap to type").foregroundStyle(Theme.secondaryText), axis: .vertical)
                 .lineLimit(minimumLines...)
                 .accessibilityLabel(Text(title))
-                .frame(minHeight: Theme.minimumTap)
+                .modifier(Theme.EntryFieldStyle())
         }
     }
 }

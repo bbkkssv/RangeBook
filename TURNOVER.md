@@ -1,5 +1,11 @@
 # Range Book — session handoff
 
+## Clear text entry and top preset search — December 15, 2026
+
+Added one simple Theme.EntryFieldStyle view modifier with padding, a shaded background, a visible rounded outline, and a minimum 44-point height. Shared text and number fields use it across firearm, ammo, part, session, and settings forms; login and account-creation username/password fields use the same treatment. Blank ordinary text fields now say Tap to type, while labels remain visible above them. Notes still expand with their content. Existing keyboard types, validation, bindings, secure entry, and saving are unchanged.
+
+Preset search now explicitly uses the always-visible navigation-bar drawer so it opens below the title at the top and stays there while typing. BuildProject and git diff --check passed. Simulator checks passed for tapping a blank outlined area to type, decimal entry, expanding multiline notes, top-positioned preset search while idle and typing, and preset selection/cancel. Light, Dark, and largest Dynamic Type layouts were readable. Canceled all drafts, preserved the original three firearms, restored appearance/text settings, and closed the device session. Login styling was reviewed in source but not exercised at runtime to preserve the signed-in account. No models, catalog data, dependencies, or tests changed. The user approved committing and pushing this update to main.
+
 ## Task 14 — Instructor handoff (December 15, 2026)
 
 Committed the remaining firearm chooser and quick-ammo features separately, along with their existing handoff notes. BuildProject passed without fixes, and the current app launched in the simulator with all four tabs responsive. Existing Admin data stayed intact. No app behavior changed and no tests were added. Xcode user settings and generated files remain ignored.

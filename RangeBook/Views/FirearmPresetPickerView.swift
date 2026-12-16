@@ -60,7 +60,8 @@ struct FirearmPresetPickerView: View {
             .foregroundStyle(Theme.text)
             .tint(Theme.brass)
             .environment(\.defaultMinListRowHeight, Theme.minimumTap)
-            .searchable(text: $searchText, prompt: "Search presets")
+            // Keep search visible at the top instead of allowing automatic bottom placement.
+            .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search presets")
             .navigationTitle("Choose a Preset")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(Theme.background, for: .navigationBar)

@@ -41,6 +41,7 @@ struct LoginView: View {
                         TextField("Username", text: $auth.username)
                             .textContentType(.username)
                             .focused($focusedField, equals: .username)
+                            .modifier(Theme.EntryFieldStyle())
                             .frame(minHeight: Theme.minimumTap)
                     }
                     VStack(alignment: .leading, spacing: Theme.compact) {
@@ -48,6 +49,7 @@ struct LoginView: View {
                         SecureField("Password", text: $auth.password)
                             .textContentType(auth.isCreatingAccount ? .newPassword : .password)
                             .focused($focusedField, equals: .password)
+                            .modifier(Theme.EntryFieldStyle())
                             .frame(minHeight: Theme.minimumTap)
                     }
                     if auth.isCreatingAccount {
@@ -56,6 +58,7 @@ struct LoginView: View {
                             SecureField("Confirm Password", text: $auth.confirmPassword)
                                 .textContentType(.newPassword)
                                 .focused($focusedField, equals: .confirmation)
+                                .modifier(Theme.EntryFieldStyle())
                                 .frame(minHeight: Theme.minimumTap)
                         }
                     }

@@ -23,7 +23,7 @@ struct LabeledNumberField: View {
         VStack(alignment: .leading, spacing: Theme.compact) {
             Text(title)
             TextField(title, text: $text, prompt: Text(placeholder).foregroundStyle(Theme.secondaryText))
-                .frame(minHeight: Theme.minimumTap)
+                .modifier(Theme.EntryFieldStyle())
                 .monospacedDigit()
                 .keyboardType(keyboardType)
                 .accessibilityLabel(Text(title))
