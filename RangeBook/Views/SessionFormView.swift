@@ -34,17 +34,12 @@ struct SessionFormView: View {
                         LabeledContent("Firearm", value: viewModel.selectedFirearm?.name ?? "Unavailable")
                         LabeledContent("Ammo", value: viewModel.selectedAmmo?.name ?? "Unavailable")
                     } else {
-                        Picker("Firearm", selection: $viewModel.selectedFirearm) {
-                            Text("Choose a firearm").tag(nil as Firearm?)
-                            ForEach(firearms) { firearm in
-                                Text(firearm.name)
-                                    .lineLimit(nil)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                    .tag(Optional(firearm))
-                                    .listRowBackground(Theme.surface)
-                            }
+                        // Return from the chooser as soon as a firearm is tapped.
+                        NavigationLink {
+                            SessionFirearmSelectionView(firearms: firearms, selection: $viewModel.selectedFirearm)
+                        } label: {
+                            LabeledContent("Firearm", value: viewModel.selectedFirearm?.name ?? "Choose a firearm")
                         }
-                        .pickerStyle(.navigationLink)
                         if let error = viewModel.firearmError {
                             Text(error).font(.caption).foregroundStyle(Theme.error)
                         }
@@ -201,5 +196,61 @@ struct SessionFormView: View {
             }
             .sharedBackgroundVisibility(.hidden)
         }
+    }
+}
+
+// Lets a tap choose a firearm and return to the draft without closing the entire session form.
+private struct SessionFirearmSelectionView: View {
+    // This dismiss action belongs to the pushed chooser, not the session sheet.
+    @Environment(\.dismiss) private var dismiss
+    let firearms: [Firearm]
+    @Binding var selection: Firearm?
+
+    // Keep choices readable, with a full-width tap target and a visible current selection.
+    var body: some View {
+        List {
+            Button {
+                selection = nil
+                dismiss()
+            } label: {
+                Text("Choose a firearm")
+                    .frame(maxWidth: .infinity, minHeight: Theme.minimumTap, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .listRowBackground(Theme.surface)
+            .accessibilityAddTraits(selection == nil ? .isSelected : [])
+
+            ForEach(firearms) { firearm in
+                Button {
+                    selection = firearm
+                    dismiss()
+                } label: {
+                    HStack {
+                        Text(firearm.name)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer()
+                        if selection?.id == firearm.id {
+                            Image(systemName: "checkmark")
+                                .foregroundStyle(Theme.brass)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: Theme.minimumTap)
+                    .contentShape(Rectangle())
+                }
+                .listRowBackground(Theme.surface)
+                .accessibilityAddTraits(selection?.id == firearm.id ? .isSelected : [])
+            }
+        }
+        .buttonStyle(.plain)
+        .listRowInsets(Theme.rowInsets)
+        .scrollContentBackground(.hidden)
+        .background(Theme.background)
+        .foregroundStyle(Theme.text)
+        .tint(Theme.brass)
+        .navigationTitle("Firearm")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(Theme.background, for: .navigationBar)
+        .toolbarBackgroundVisibility(.visible, for: .navigationBar)
     }
 }
