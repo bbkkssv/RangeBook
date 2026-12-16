@@ -1,5 +1,17 @@
 # Range Book — session handoff
 
+## Task 14 — Instructor handoff (December 15, 2026)
+
+Committed the remaining firearm chooser and quick-ammo features separately, along with their existing handoff notes. BuildProject passed without fixes, and the current app launched in the simulator with all four tabs responsive. Existing Admin data stayed intact. No app behavior changed and no tests were added. Xcode user settings and generated files remain ignored.
+
+Audited .git ownership, modes, flags, and reference-directory ACLs: no incorrect file permissions were found. Earlier reference-lock warnings came from the coding sandbox, not filesystem ownership; approved Git access completed push and fetch without warnings. Configured main to track origin/main. After pushing the features and notes, git fetch, git status, and git log -1 origin/main confirmed synchronization and a clean working tree. The gh command is unavailable; GitHub's repository API confirmed bbkkssv/RangeBook is PUBLIC. This final handoff note is committed and pushed separately.
+
+## Task 14 — Instructor handoff (December 15, 2026)
+
+Committed the remaining firearm chooser and quick-ammo features separately, along with their existing handoff notes. BuildProject passed without fixes, and the current app launched in the simulator with all four tabs responsive. Existing Admin data stayed intact. No app behavior changed and no tests were added. Xcode user settings and generated files remain ignored.
+
+Audited .git ownership, modes, flags, and reference-directory ACLs: no incorrect file permissions were found. Earlier reference-lock warnings came from the coding sandbox, not filesystem ownership; approved Git access completed push and fetch without warnings. Configured main to track origin/main. After pushing the features and notes, git fetch, git status, and git log -1 origin/main confirmed synchronization and a clean working tree. The gh command is unavailable; GitHub's repository API confirmed bbkkssv/RangeBook is PUBLIC. This final handoff note is committed and pushed separately.
+
 ## Task 13 — Firearm preset picker (December 15, 2026)
 
 Fetched origin and fast-forwarded main to origin/firearm-presets. The bundled 48-entry JSON and catalog documentation are unchanged. Added plain Codable FirearmPreset and FirearmPresetCatalog values, plus FirearmPresetStore, which loads and sorts the bundled catalog once. Missing, undecodable, or unsupported-schema catalogs return an empty list and hide the optional preset section; manual entry remains available.
