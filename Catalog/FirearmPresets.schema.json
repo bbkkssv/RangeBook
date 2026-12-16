@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Range Book firearm presets",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "catalogVersion",
+    "presets"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "catalogVersion": {
+      "type": "string",
+      "pattern": "^[0-9]{4}\\.[0-9]{2}\\.[0-9]{2}$"
+    },
+    "note": {
+      "type": "string"
+    },
+    "presets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "presetID",
+          "displayName",
+          "manufacturer",
+          "modelName",
+          "kind",
+          "caliber",
+          "barrelLengthInches",
+          "twistRate",
+          "configuration",
+          "verified"
+        ],
+        "properties": {
+          "presetID": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "manufacturer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "modelName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "Rifle",
+              "Pistol"
+            ]
+          },
+          "caliber": {
+            "type": "string",
+            "minLength": 1
+          },
+          "barrelLengthInches": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "exclusiveMinimum": 0
+          },
+          "twistRate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^1:[0-9]+(\\.[0-9]+)?$"
+          },
+          "configuration": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}
