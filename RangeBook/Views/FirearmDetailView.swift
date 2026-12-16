@@ -203,7 +203,7 @@ struct FirearmDetailView: View {
             .sheet(isPresented: $isShowingAmmoForm) {
                 // Supply navigation actions and a title to the form sheet.
                 NavigationStack {
-                    AmmoFormView(firearm: firearm)
+                    AddAmmoView(firearm: firearm)
                 }
             }
             // Confirm the selected ammo by name before removing it.
